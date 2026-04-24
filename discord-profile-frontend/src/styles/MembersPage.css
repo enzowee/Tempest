@@ -145,10 +145,9 @@
 }
 
 .member-avatar-fallback {
-  background: linear-gradient(135deg, rgba(0, 204, 204, 0.4), rgba(153, 255, 255, 0.3));
-  font-size: 2rem;
-  font-weight: 700;
-  color: #00cccc;
+  background: transparent;
+  font-size: 0;
+  color: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,11 +157,11 @@
 }
 
 .member-card-wrapper.main .member-avatar-fallback {
-  font-size: 2.2rem;
+  font-size: 0;
 }
 
 .member-card-wrapper.grid .member-avatar-fallback {
-  font-size: 2.2rem;
+  font-size: 0;
 }
 
 .member-name {
