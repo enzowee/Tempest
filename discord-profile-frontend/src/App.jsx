@@ -3,7 +3,6 @@ import { io } from 'socket.io-client'
 import TopNav from './components/TopNav'
 import HomePage from './pages/HomePage'
 import MembersPage from './pages/MembersPage'
-import EnzoPage from './pages/EnzoPage'
 import MemberPage from './pages/MemberPage'
 import GalleryPage from './pages/GalleryPage'
 import { findMemberBySlug, toMemberSlug } from './data/members'
@@ -217,9 +216,8 @@ function App() {
       }
       : null
   const memberForDetailPage = selectedMember || fallbackMemberForNestedPath
-  const isEnzoPath = lowerPath === '/enzo'
   const shouldShowMemberDetailPage = Boolean(memberForDetailPage)
-  const isImmersivePath = isEnzoPath || shouldShowMemberDetailPage
+  const isImmersivePath = shouldShowMemberDetailPage
 
   useEffect(() => {
     try {
@@ -371,9 +369,7 @@ function App() {
 
       {!isImmersivePath && <TopNav currentPath={normalizedPath} onNavigate={navigate} />}
 
-      {isEnzoPath ? (
-        <EnzoPage key={normalizedPath} {...pageProps} />
-      ) : shouldShowMemberDetailPage ? (
+      {shouldShowMemberDetailPage ? (
         <MemberPage key={normalizedPath} {...pageProps} member={memberForDetailPage} />
       ) : lowerPath.startsWith('/gallery') ? (
         <GalleryPage {...pageProps} />

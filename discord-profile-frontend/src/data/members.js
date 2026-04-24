@@ -40,7 +40,7 @@ export const MEMBERS = [
 ]
 
 const DEFAULT_BACKGROUND_GIF =
-  'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWJjeTJqcDQ5MXRnNXNpZWp2bW5xbzQ4d3ExNGJwcnF3ZDJlZjFyaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/nnhG389qbJbfwSyX7E/giphy.gif'
+  'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGliMDh0MXV6a3NubjVuZDJ6aHVqd3E4aXZ5bXBmcnlkMHcycnpvbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/K9LACVFaofvWcReQFW/giphy.gif'
 
 const DEFAULT_MEMBER_PREFERENCES = {
   backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
@@ -80,7 +80,10 @@ const MEMBER_PREFERENCES = {
     youtubeVideoId: 'UqSww10eeKw',
     musicStartSeconds: 30,
     showMusicDock: true,
-    socialLinks: []
+    socialLinks: [
+     { label: 'YouTube', href: 'https://www.youtube.com/@veanzentpastorfide', icon: 'youtube' },
+     { label: 'TikTok', href: 'https://www.tiktok.com/@kielllllllllllllllll', icon: 'tiktok' }
+    ]
   },
   yujin: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
@@ -206,7 +209,10 @@ const MEMBER_PREFERENCES = {
     youtubeVideoId: '',
     musicStartSeconds: 0,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@zukiyaa', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@kielllllllllllllllll', icon: 'tiktok' }
+    ]
   },
   ken: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,

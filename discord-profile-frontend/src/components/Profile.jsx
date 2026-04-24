@@ -42,6 +42,22 @@ const toReadableActivity = (data) => {
   return null
 }
 
+const toReadableCustomStatus = (data) => {
+  if (!data?.customStatus) {
+    return null
+  }
+
+  const emojiText = data.customStatus?.emoji?.name || ''
+  const statusText = data.customStatus?.state || ''
+  const combined = [emojiText, statusText].filter(Boolean).join(' ')
+
+  if (!combined) {
+    return null
+  }
+
+  return combined
+}
+
 function Profile({ data, onClick, variant = 'default', subtitle = '', socialLinks = [], viewCount = null }) {
   if (!data) {
     return <div className="profile-empty">No user data</div>
@@ -62,6 +78,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
           : 'Online'
   const showStatusLine = variant === 'enzo'
   const activity = toReadableActivity(data)
+  const customStatusText = toReadableCustomStatus(data)
 
   return (
     <div
@@ -95,6 +112,14 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
           <span className={`presence-dot ${status}`} aria-label={statusLabel} title={statusLabel}>
             {/* Solid presence dots using CSS background color */}
           </span>
+          {customStatusText ? (
+            <div className="profile-custom-status-cloud" aria-label={`Custom status ${customStatusText}`}>
+              <span className="profile-custom-status-cloud-orb profile-custom-status-cloud-orb-a" aria-hidden="true" />
+              <p className="profile-custom-status-text" aria-live="polite" title={customStatusText}>
+                {customStatusText}
+              </p>
+            </div>
+          ) : null}
         </div>
         <div className="user-info">
           <h2 className="username">{username}</h2>

@@ -542,7 +542,6 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
         <Profile
           data={profileData}
           variant="enzo"
-          subtitle={member.title}
           socialLinks={activePreferences.socialLinks}
           viewCount={viewCount}
         />
