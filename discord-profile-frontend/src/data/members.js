@@ -1,7 +1,7 @@
 export const MEMBERS = [
   { name: 'Jek', title: 'God Brother', role: 'main', userId: '935895452430270504' },
   { name: 'Levi', title: 'God Brother', role: 'main', userId: '1496144972544737310' },
-  { name: 'Beez', title: 'God Brother', role: 'main', userId: '462342010330677258' },
+  { name: 'Beez', title: 'God Brother', role: 'main', userId: '477096580038787083' },
   { name: 'Yujin', title: 'Brother', role: 'grid', userId: null },
   { name: 'Zed', title: 'Brother', role: 'grid', userId: null },
   { name: 'Popo', title: 'Brother', role: 'grid', userId: null },
@@ -54,7 +54,7 @@ const DEFAULT_MEMBER_PREFERENCES = {
 const MEMBER_PREFERENCES = {
   enzo: {
     backgroundGifUrl: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2hweTQ1bHNrNWNseG5sbHR6ZDM0NGFoYzR5NnU2emJhYjYyd3N6NSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qyUJmARdRq7HlQgT5Z/giphy.gif',
-    youtubeVideoId: 'UCCyoocDxBA',
+    youtubeVideoId: 'NNtMnerQsUw',
     musicStartSeconds: 30,
     showMusicDock: true,
     socialLinks: [

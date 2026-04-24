@@ -1,11 +1,20 @@
+import '../styles/HomePage.css'
+
 function HomePage() {
   return (
-    <main className="page-shell">
-      <section className="home-hero">
-        <p className="home-eyebrow">Discord profile showcase</p>
-        <h1>Home</h1>
-        <p className="home-copy">Use Members to view the live Discord card, or Gallery to customize visuals and music later.</p>
-      </section>
+    <main className="home-shell">
+      <div className="home-content">
+        <img
+          src="/logo.png"
+          alt="Tempest"
+          className="home-logo"
+          draggable="false"
+        />
+        <p className="home-quote">
+          The Tempest doesn't break us — it names us.<br />
+          Through every storm, we hold together, and we rise.
+        </p>
+      </div>
     </main>
   )
 }

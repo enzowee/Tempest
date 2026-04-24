@@ -202,6 +202,19 @@ function App() {
 
   const normalizedPath = pathname !== '/' && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
   const lowerPath = normalizedPath.toLowerCase()
+
+  const isHomePath = lowerPath === '/'
+
+  useEffect(() => {
+    if (isHomePath) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isHomePath])
   const isMemberDetailPath = lowerPath.startsWith('/members/')
   const nestedMemberSlug = isMemberDetailPath ? lowerPath.slice('/members/'.length).trim() : ''
   const selectedMemberFromNestedPath = nestedMemberSlug ? findMemberBySlug(nestedMemberSlug) : null
@@ -214,11 +227,11 @@ function App() {
   const fallbackMemberForNestedPath =
     isMemberDetailPath && nestedMemberSlug
       ? {
-          name: nestedMemberSlug,
-          title: 'Brother',
-          role: 'grid',
-          userId: null
-        }
+        name: nestedMemberSlug,
+        title: 'Brother',
+        role: 'grid',
+        userId: null
+      }
       : null
   const memberForDetailPage = selectedMember || fallbackMemberForNestedPath
   const isEnzoPath = lowerPath === '/enzo'

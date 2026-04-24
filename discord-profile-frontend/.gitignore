@@ -18,3 +18,5 @@ dist-ssr
 .idea
 *.swp
 *.swo
+.vercel
+.env*.local

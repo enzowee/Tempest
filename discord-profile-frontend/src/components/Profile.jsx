@@ -95,7 +95,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
           <span className={`presence-dot ${status}`} aria-label={statusLabel} title={statusLabel}>
             {status === 'online' && (
               <svg className="presence-icon" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="5.2" fill="#009999" />
+                <circle cx="8" cy="8" r="5.2" fill="#23a559" />
               </svg>
             )}
             {status === 'idle' && (
@@ -114,7 +114,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
             )}
             {status === 'offline' && (
               <svg className="presence-icon" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="6.2" fill="transparent" stroke="#8e9297" strokeWidth="2" />
+                <circle cx="8" cy="8" r="5.2" fill="#80848e" />
               </svg>
             )}
           </span>

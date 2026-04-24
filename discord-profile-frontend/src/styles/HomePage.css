@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+
+.home-shell {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: clip; /* clip instead of hidden — avoids iOS scroll issues */
+}
+
+.home-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+  /* Shift up slightly from true center */
+  margin-top: -60px;
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-logo {
+  width: clamp(180px, 30vw, 320px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 32px rgba(153, 255, 255, 0.25)) drop-shadow(0 0 80px rgba(0, 204, 204, 0.15));
+  animation: home-logo-float 5s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes home-logo-float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+
+.home-quote {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+  font-style: normal;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.65);
+  text-align: center;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  max-width: 540px;
+  padding: 0 20px;
+  position: relative;
+}
+
+.home-quote::before {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(153, 255, 255, 0.5), transparent);
+  margin: 0 auto 28px;
+}
+
+@media (max-width: 768px) {
+  .home-content {
+    margin-top: -40px;
+    gap: 28px;
+  }
+
+  .home-quote {
+    font-size: clamp(0.95rem, 3.5vw, 1.15rem);
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-content {
+    margin-top: -20px;
+    gap: 22px;
+  }
+
+  .home-quote {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+}
+
+/* ── Extra small phones (≤ 400px) ── */
+@media (max-width: 400px) {
+  .home-content {
+    margin-top: -10px;
+    gap: 18px;
+  }
+
+  .home-logo {
+    width: clamp(140px, 55vw, 200px);
+  }
+
+  .home-quote {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    padding: 0 16px;
+  }
+
+  .home-quote::before {
+    margin-bottom: 20px;
+  }
+}
+
+/* ── Landscape phones ── */
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-shell {
+    height: 100vh;
+    max-height: 100vh;
+  }
+
+  .home-content {
+    margin-top: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+    padding: 0 24px;
+  }
+
+  .home-logo {
+    width: clamp(80px, 18vh, 140px);
+    flex-shrink: 0;
+  }
+
+  .home-quote {
+    text-align: left;
+    font-size: 0.88rem;
+    max-width: 360px;
+  }
+
+  .home-quote::before {
+    display: none;
+  }
+}

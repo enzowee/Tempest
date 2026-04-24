@@ -12,6 +12,8 @@
 
 .profile-card-clickable {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .profile-card-clickable:focus-visible {
@@ -79,9 +81,11 @@
 
 .avatar-decoration {
   position: absolute;
-  inset: -11px;
-  width: 118px;
-  height: 118px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.2);
   object-fit: contain;
   pointer-events: none;
   z-index: 3;
@@ -95,8 +99,7 @@
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  border: 2px solid rgba(8, 12, 14, 0.96);
-  box-shadow: 0 0 0 2px rgba(0, 204, 204, 0.08);
+  border: 1.5px solid rgba(8, 12, 14, 0.96);
   display: grid;
   place-items: center;
   line-height: 1;
@@ -106,25 +109,7 @@
 }
 
 .presence-dot.online {
-  background: #009999;
-}
-
-.presence-dot.idle {
-  background: #00cccc;
-}
-
-.presence-dot.dnd {
-  background: #006666;
-}
-
-.presence-dot.offline {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px #8e9297;
-}
-
-.presence-dot.idle,
-.presence-dot.dnd {
-  color: transparent;
+  background: #23a559;
 }
 
 .presence-dot.idle {
@@ -135,6 +120,9 @@
   background: #ed4245;
 }
 
+.presence-dot.offline {
+  background: #80848e;
+}
 .presence-icon {
   width: 15px;
   height: 15px;
@@ -218,18 +206,15 @@
   height: 178px;
 }
 
-.profile-card-enzo .avatar-decoration {
-  inset: -14px;
-  width: 206px;
-  height: 206px;
-}
+
+
 
 .profile-card-enzo .presence-dot {
   width: 34px;
   height: 34px;
   right: 8px;
   bottom: 8px;
-  border-width: 4px;
+  border: 2px solid rgba(8, 12, 14, 0.96);
   box-shadow: none;
 }
 
@@ -359,11 +344,7 @@
     height: 88px;
   }
 
-  .avatar-decoration {
-    inset: -10px;
-    width: 110px;
-    height: 110px;
-  }
+
 
   .username {
     font-size: 1.38rem;
@@ -400,12 +381,6 @@
   .profile-card-enzo .avatar {
     width: 142px;
     height: 142px;
-  }
-
-  .profile-card-enzo .avatar-decoration {
-    inset: -12px;
-    width: 166px;
-    height: 166px;
   }
 
   .profile-card-enzo .username {
@@ -450,12 +425,6 @@
     height: 124px;
   }
 
-  .profile-card-enzo .avatar-decoration {
-    inset: -10px;
-    width: 146px;
-    height: 146px;
-  }
-
   .profile-card-enzo .username {
     font-size: clamp(1.65rem, 8vw, 2rem);
   }
@@ -476,5 +445,72 @@
   .profile-views-chip {
     right: 10px;
     bottom: 10px;
+  }
+}
+
+/* ── Extra small phones (≤ 400px) ── */
+@media (max-width: 400px) {
+  .profile-card {
+    width: min(100%, calc(100vw - 12px));
+    border-radius: 14px;
+  }
+
+  .profile-card-enzo {
+    width: min(100%, calc(100vw - 12px));
+    border-radius: 16px;
+  }
+
+  .profile-card-enzo .profile-header {
+    padding: 20px 10px 28px;
+  }
+
+  .profile-card-enzo .avatar-wrap,
+  .profile-card-enzo .avatar-frame,
+  .profile-card-enzo .avatar {
+    width: 104px;
+    height: 104px;
+  }
+
+  .profile-card-enzo .username {
+    font-size: clamp(1.4rem, 9vw, 1.8rem);
+  }
+
+  .profile-card-enzo .profile-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .profile-card-enzo .profile-status-text {
+    font-size: 0.9rem;
+  }
+
+  .profile-activity-inline {
+    font-size: 0.78rem;
+  }
+
+  .profile-card-enzo .presence-dot {
+    width: 26px;
+    height: 26px;
+    right: 5px;
+    bottom: 5px;
+    border-width: 3px;
+  }
+
+  .profile-card-enzo .presence-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ── Landscape phones ── */
+@media (max-height: 500px) and (orientation: landscape) {
+  .profile-card-enzo .profile-header {
+    padding: 20px 16px 32px;
+  }
+
+  .profile-card-enzo .avatar-wrap,
+  .profile-card-enzo .avatar-frame,
+  .profile-card-enzo .avatar {
+    width: 110px;
+    height: 110px;
   }
 }
