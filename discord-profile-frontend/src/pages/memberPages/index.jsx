@@ -16,7 +16,6 @@ import RinPage from './RinPage'
 import ZeePage from './ZeePage'
 import DonPage from './DonPage'
 import AkiraPage from './AkiraPage'
-import KumaPage from './KumaPage'
 import JaiPage from './JaiPage'
 import KeishiPage from './KeishiPage'
 import ZukiyaPage from './ZukiyaPage'
@@ -56,7 +55,6 @@ export const MEMBER_PAGE_COMPONENTS = {
   zee: ZeePage,
   don: DonPage,
   akira: AkiraPage,
-  kuma: KumaPage,
   jai: JaiPage,
   keishi: KeishiPage,
   zukiya: ZukiyaPage,

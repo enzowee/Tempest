@@ -319,8 +319,14 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
                 setIsPlaying(true)
               }
 
-              if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              if (event.data === YT.PlayerState.PAUSED) {
                 setIsPlaying(false)
+              }
+              
+              if (event.data === YT.PlayerState.ENDED) {
+                setIsPlaying(false)
+                event.target.seekTo(activePreferences.musicStartSeconds, true)
+                event.target.playVideo()
               }
             }
           }

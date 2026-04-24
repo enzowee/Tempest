@@ -9,9 +9,6 @@
   padding-right: max(20px, env(safe-area-inset-right));
   position: relative;
   isolation: isolate;
-  user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
 }
 
 .developed-credit {

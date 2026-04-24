@@ -31,33 +31,45 @@ function MembersPage({ loading, error, userData }) {
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
     let cancelled = false
 
-    Promise.allSettled(
-      memberIds.map(async (id) => {
-        const response = await fetch(`${apiUrl}/user/${id}`)
+    const fetchInBatches = async () => {
+      const BATCH_SIZE = 5
+      const BATCH_DELAY = 200
+      const results = {}
 
-        if (!response.ok) {
-          throw new Error(`Failed to fetch member ${id}`)
+      for (let i = 0; i < memberIds.length; i += BATCH_SIZE) {
+        if (cancelled) return
+
+        const batch = memberIds.slice(i, i + BATCH_SIZE)
+
+        const batchResults = await Promise.allSettled(
+          batch.map(async (id) => {
+            const response = await fetch(`${apiUrl}/user/${id}`)
+            if (!response.ok) throw new Error(`Failed to fetch member ${id}`)
+            const data = await response.json()
+            return [id, data]
+          })
+        )
+
+        batchResults.forEach((result) => {
+          if (result.status === 'fulfilled') {
+            const [id, data] = result.value
+            results[id] = data
+          }
+        })
+
+        // Update state progressively so cards appear as they load
+        if (!cancelled) {
+          setMemberDataById((prev) => ({ ...prev, ...results }))
         }
 
-        const data = await response.json()
-        return [id, data]
-      })
-    ).then((results) => {
-      if (cancelled) {
-        return
+        // Small delay between batches to avoid overwhelming the backend
+        if (i + BATCH_SIZE < memberIds.length) {
+          await new Promise((resolve) => setTimeout(resolve, BATCH_DELAY))
+        }
       }
+    }
 
-      const nextMemberData = {}
-
-      results.forEach((result) => {
-        if (result.status === 'fulfilled') {
-          const [id, data] = result.value
-          nextMemberData[id] = data
-        }
-      })
-
-      setMemberDataById(nextMemberData)
-    })
+    fetchInBatches()
 
     return () => {
       cancelled = true

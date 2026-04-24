@@ -78,8 +78,14 @@ function EnzoPage({ loading, error, userData, currentPath }) {
                 setIsPlaying(true)
               }
 
-              if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              if (event.data === YT.PlayerState.PAUSED) {
                 setIsPlaying(false)
+              }
+              
+              if (event.data === YT.PlayerState.ENDED) {
+                setIsPlaying(false)
+                event.target.seekTo(ENZO_MUSIC_START_SECONDS, true)
+                event.target.playVideo()
               }
             }
           }

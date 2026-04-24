@@ -15,7 +15,7 @@ function initializeRoutes(deps) {
 
     const limiter = rateLimit({
         windowMs: 15 * 60 * 1000,
-        max: 100,
+        max: 500,
         message: {
             error: 'Too many requests',
             details: 'Please try again later'
@@ -85,10 +85,23 @@ function initializeRoutes(deps) {
         }
 
         if (!client.isReady()) {
-            return res.status(503).json({
-                error: 'Bot is not ready yet',
-                details: 'Please wait for the bot to connect to Discord'
-            });
+            try {
+                await new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => reject(new Error('TIMEOUT')), 10000);
+                    const checkReady = setInterval(() => {
+                        if (client.isReady()) {
+                            clearTimeout(timeout);
+                            clearInterval(checkReady);
+                            resolve();
+                        }
+                    }, 500);
+                });
+            } catch (err) {
+                return res.status(503).json({
+                    error: 'Bot is not ready yet',
+                    details: 'Please wait for the bot to connect to Discord'
+                });
+            }
         }
 
         try {

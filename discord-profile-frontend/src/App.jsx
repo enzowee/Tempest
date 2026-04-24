@@ -8,11 +8,12 @@ import MemberPage from './pages/MemberPage'
 import GalleryPage from './pages/GalleryPage'
 import { findMemberBySlug, toMemberSlug } from './data/members'
 import './App.css'
+import './styles/scroll-fix.css'
 
 const DEFAULT_USER_ID = '462342010330677258'
 const VIDEO_BACKGROUND = '/background.mp4'
-const DISPLAY_SONG_VIDEO_ID = 'o73LLpshYgg'
-const DISPLAY_SONG_START_SECONDS = 27
+const DISPLAY_SONG_VIDEO_ID = 'kiSF-ix8tXA'
+const DISPLAY_SONG_START_SECONDS = 0
 const DISPLAY_SONG_VOLUME = 55
 const DISPLAY_SONG_PAUSED_STORAGE_KEY = 'global-display-song-paused'
 let youtubeApiPromise
@@ -81,27 +82,8 @@ function App() {
   }
 
   useEffect(() => {
-    const blockInspectActions = (event) => {
-      const key = event.key?.toLowerCase()
-      const isDevtoolsShortcut =
-        (event.ctrlKey && event.shiftKey && ['i', 'j', 'c'].includes(key)) ||
-        (event.ctrlKey && key === 'u') ||
-        key === 'f12'
-
-      if (isDevtoolsShortcut) {
-        event.preventDefault()
-        event.stopPropagation()
-      }
-    }
-
-    const blockContextMenu = (event) => {
-      event.preventDefault()
-    }
-
     const onPopState = () => setPathname(window.location.pathname)
     window.addEventListener('popstate', onPopState)
-    window.addEventListener('keydown', blockInspectActions, true)
-    window.addEventListener('contextmenu', blockContextMenu)
 
     if (window.location.pathname === '/') {
       window.history.replaceState({}, '', '/')
@@ -110,8 +92,6 @@ function App() {
 
     return () => {
       window.removeEventListener('popstate', onPopState)
-      window.removeEventListener('keydown', blockInspectActions, true)
-      window.removeEventListener('contextmenu', blockContextMenu)
     }
   }, [])
 
@@ -208,11 +188,14 @@ function App() {
   useEffect(() => {
     if (isHomePath) {
       document.body.style.overflow = 'hidden'
+      document.documentElement.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
     return () => {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
   }, [isHomePath])
   const isMemberDetailPath = lowerPath.startsWith('/members/')
@@ -290,8 +273,16 @@ function App() {
                 setDisplaySongPlaying(true)
               }
 
-              if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              if (event.data === YT.PlayerState.PAUSED) {
                 setDisplaySongPlaying(false)
+              }
+              
+              if (event.data === YT.PlayerState.ENDED) {
+                setDisplaySongPlaying(false)
+                event.target.seekTo(DISPLAY_SONG_START_SECONDS, true)
+                if (!displaySongManuallyPaused) {
+                  event.target.playVideo()
+                }
               }
             }
           }

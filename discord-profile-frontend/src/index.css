@@ -54,13 +54,12 @@ video {
 }
 
 html {
-  /* Smooth scrolling globally */
-  scroll-behavior: smooth;
   /* Prevent text size adjustment on orientation change (iOS) */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /* Prevent horizontal scroll */
   overflow-x: hidden;
+  overflow-y: scroll;
 }
 
 body {
@@ -68,10 +67,26 @@ body {
   padding: 0;
   min-height: 100vh;
   min-height: 100dvh; /* dynamic viewport height for mobile browsers */
-  overflow-x: hidden;
-  /* Prevent pull-to-refresh on Chrome Android */
-  overscroll-behavior-y: none;
   background-color: #080c0e;
+}
+
+/* Elegant, minimal custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(153, 255, 255, 0.15);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(153, 255, 255, 0.3);
 }
 
 /* Ensure root fills full height */
@@ -79,6 +94,3 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
 }
-
-
-

@@ -1,0 +1,17 @@
+/* This file overrides any problematic scroll restrictions on containers */
+
+html {
+  overflow-y: auto !important;
+  height: auto !important;
+}
+
+#root, .app {
+  overflow-y: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+}
+
+.members-page-shell, .page-shell {
+  overflow: visible !important;
+  height: auto !important;
+}

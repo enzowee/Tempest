@@ -85,7 +85,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
           {avatarDecorationUrl && (
             <img src={avatarDecorationUrl} alt="" className="avatar-decoration" aria-hidden="true" />
           )}
-          <div className="avatar-frame">
+          <div className={`avatar-frame ${status}`}>
             {avatarUrl ? (
               <img src={avatarUrl} alt={username} className="avatar" />
             ) : (
@@ -93,30 +93,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
             )}
           </div>
           <span className={`presence-dot ${status}`} aria-label={statusLabel} title={statusLabel}>
-            {status === 'online' && (
-              <svg className="presence-icon" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="5.2" fill="#23a559" />
-              </svg>
-            )}
-            {status === 'idle' && (
-              <svg className="presence-icon" viewBox="0 0 16 16" aria-hidden="true">
-                <path
-                  d="M10.9 2.1A6.5 6.5 0 1 0 10.9 13.9A5.2 5.2 0 1 1 10.9 2.1Z"
-                  fill="#f0b232"
-                />
-              </svg>
-            )}
-            {status === 'dnd' && (
-              <svg className="presence-icon" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="6.5" fill="#ed4245" />
-                <rect x="4" y="7.25" width="8" height="1.5" rx="0.75" fill="#ffffff" />
-              </svg>
-            )}
-            {status === 'offline' && (
-              <svg className="presence-icon" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="5.2" fill="#80848e" />
-              </svg>
-            )}
+            {/* Solid presence dots using CSS background color */}
           </span>
         </div>
         <div className="user-info">
