@@ -94,11 +94,13 @@ const MEMBER_PREFERENCES = {
     socialLinks: []
   },
   zed: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    backgroundGifUrl: 'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ2Jla2hmNnptbnF2ajQ3eno1OTdyYzhmMmVwM2F0cHdoYzRrZ2lkaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/J9WeFYwiv0jcxE78q0/giphy.gif',
+    youtubeVideoId: 'VWoIpDVkOH0',
+    musicStartSeconds: 1,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+      { label: 'Youtube', href: 'https://www.youtube.com/@Zedx69ers', icon: 'youtube' }
+    ]
   },
   popo: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
@@ -136,18 +138,25 @@ const MEMBER_PREFERENCES = {
     socialLinks: []
   },
   sai: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    backgroundGifUrl: 'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG1mMmNhdTA2NjlyN3Jyd2FpcDRiYmphM2JlNnc0MnFyYmpnZHdsMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ErGNlNlD4DOGiCEtAD/giphy.gif',
+    youtubeVideoId: '4WcD2ncHMVs',
+    musicStartSeconds: 48,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@saitmpstlee', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@saiswyz', icon: 'tiktok' },
+    { label: 'Instagram', href: 'https://www.instagram.com/saixxiv/', icon: 'instagram' }
+    ]
   },
   jxtin: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    backgroundGifUrl: 'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHhtazF5azM2cW1hN2l0N3lzemJkcnZ3dWg1ZTVyN3EwNTlrcXBmayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/2ZnQXp2hRx7w1YM9dW/giphy.gif',
+    youtubeVideoId: 'T8DLCWW6EpY',
+    musicStartSeconds: 63,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@JxtnTempest', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@oblvcks', icon: 'tiktok' }
+    ]
   },
   vee: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
@@ -255,10 +264,14 @@ const MEMBER_PREFERENCES = {
   },
   haru: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    youtubeVideoId: 'YObKgb18mbU',
+    musicStartSeconds: 319,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@plhrry', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@plhrry', icon: 'tiktok' },
+    { label: 'Instagram', href: 'https://www.instagram.com/plhrry/', icon: 'instagram'}
+    ]
   },
   jaja: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,

@@ -57,6 +57,7 @@ function App() {
   const [displaySongPlaying, setDisplaySongPlaying] = useState(false)
   const [displaySongVolume, setDisplaySongVolume] = useState(DISPLAY_SONG_VOLUME)
   const [displayDockHidden, setDisplayDockHidden] = useState(false)
+  const [isGalleryVideoPlaying, setIsGalleryVideoPlaying] = useState(false)
   const [displaySongManuallyPaused, setDisplaySongManuallyPaused] = useState(() => {
     try {
       return window.localStorage.getItem(DISPLAY_SONG_PAUSED_STORAGE_KEY) === 'true'
@@ -176,11 +177,13 @@ function App() {
     onNavigate: navigate,
     currentPath: pathname,
     userId: currentUserId,
-    socket
+    socket,
+    onGalleryVideoPlayingChange: setIsGalleryVideoPlaying
   }
 
   const normalizedPath = pathname !== '/' && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
   const lowerPath = normalizedPath.toLowerCase()
+  const isGalleryPath = lowerPath.startsWith('/gallery')
 
   const isHomePath = lowerPath === '/'
 
@@ -220,6 +223,12 @@ function App() {
   const isImmersivePath = shouldShowMemberDetailPage
 
   useEffect(() => {
+    if (!isGalleryPath) {
+      setIsGalleryVideoPlaying(false)
+    }
+  }, [isGalleryPath])
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(DISPLAY_SONG_PAUSED_STORAGE_KEY, String(displaySongManuallyPaused))
     } catch {
@@ -230,7 +239,9 @@ function App() {
   useEffect(() => {
     let cancelled = false
 
-    if (isImmersivePath) {
+    const shouldPauseDisplaySong = isImmersivePath || isGalleryVideoPlaying
+
+    if (shouldPauseDisplaySong) {
       safelyControlDisplayPlayer((player) => {
         player.pauseVideo?.()
       })
@@ -303,7 +314,7 @@ function App() {
     return () => {
       cancelled = true
     }
-  }, [isImmersivePath, displaySongVolume, displaySongManuallyPaused])
+  }, [isImmersivePath, isGalleryVideoPlaying, displaySongVolume, displaySongManuallyPaused])
 
   useEffect(() => {
     return () => {

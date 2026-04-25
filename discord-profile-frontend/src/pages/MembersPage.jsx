@@ -32,8 +32,7 @@ function MembersPage({ loading, error, userData }) {
     let cancelled = false
 
     const fetchInBatches = async () => {
-      const BATCH_SIZE = 5
-      const BATCH_DELAY = 200
+      const BATCH_SIZE = 10
       const results = {}
 
       for (let i = 0; i < memberIds.length; i += BATCH_SIZE) {
@@ -60,11 +59,6 @@ function MembersPage({ loading, error, userData }) {
         // Update state progressively so cards appear as they load
         if (!cancelled) {
           setMemberDataById((prev) => ({ ...prev, ...results }))
-        }
-
-        // Small delay between batches to avoid overwhelming the backend
-        if (i + BATCH_SIZE < memberIds.length) {
-          await new Promise((resolve) => setTimeout(resolve, BATCH_DELAY))
         }
       }
     }
