@@ -21,7 +21,6 @@ export const MEMBERS = [
   { name: 'Keishi', title: 'Brother', role: 'grid', userId: '181535706513014794' },
   { name: 'Zukiya', title: 'Brother', role: 'grid', userId: '669173385443541043' },
   { name: 'Ken', title: 'Brother', role: 'grid', userId: '545638336287735858' },
-  { name: 'Dre', title: 'Brother', role: 'grid', userId: null },
   { name: 'Chrono', title: 'Brother', role: 'grid', userId: '627826205256843274' },
   { name: 'Wei', title: 'Brother', role: 'grid', userId: '1419732418448851104' },
   { name: 'Daniel', title: 'Brother', role: 'grid', userId: '654618422654533642' },
@@ -36,7 +35,8 @@ export const MEMBERS = [
   { name: 'Enzo', title: 'Brother', role: 'grid', userId: '462342010330677258' },
   { name: 'Symbian', title: 'Brother', role: 'grid', userId: '1494545744751886399' },
   { name: 'Tosh', title: 'Brother', role: 'grid', userId: '914572074356449280' },
-  { name: 'Rocco', title: 'Brother', role: 'grid', userId: '251878723094052864' }
+  { name: 'Rocco', title: 'Brother', role: 'grid', userId: '251878723094052864' },
+  { name: 'Deither', title: 'Brother', role: 'grid', userId: '850372491556814849' }
 ]
 
 const DEFAULT_BACKGROUND_GIF =
@@ -53,12 +53,13 @@ const DEFAULT_MEMBER_PREFERENCES = {
 const MEMBER_PREFERENCES = {
   enzo: {
     backgroundGifUrl: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2hweTQ1bHNrNWNseG5sbHR6ZDM0NGFoYzR5NnU2emJhYjYyd3N6NSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qyUJmARdRq7HlQgT5Z/giphy.gif',
-    youtubeVideoId: 'NNtMnerQsUw',
-    musicStartSeconds: 30,
+    youtubeVideoId: 'R_rUYuFtNO4',
+    musicStartSeconds: 29,
     showMusicDock: true,
     socialLinks: [
       { label: 'YouTube', href: 'https://www.youtube.com/@prcvltmpst', icon: 'youtube' },
-      { label: 'TikTok', href: 'https://www.tiktok.com/@1shanglyf', icon: 'tiktok' }
+      { label: 'TikTok', href: 'https://www.tiktok.com/@1shanglyf', icon: 'tiktok' },
+      { label: 'Github', href: 'https://github.com/enzowee', icon: 'github'}
     ]
   },
   jek: {
@@ -221,12 +222,15 @@ const MEMBER_PREFERENCES = {
     showMusicDock: false,
     socialLinks: []
   },
-  dre: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+  deither: {
+    backgroundGifUrl: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmpzem00dmhybzluY3AycGVyN3QzZ2lvcG5wM3QyaGNmMXFwcmQ2ZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/fRFK42AiiLDgs/giphy.gif',
+    youtubeVideoId: '94AFAL8s-L8',
+    musicStartSeconds: 55,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@itsurboydeither', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@itsurboydeither', icon: 'tiktok' }
+    ]
   },
   chrono: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
@@ -320,11 +324,15 @@ const MEMBER_PREFERENCES = {
     socialLinks: []
   },
   rocco: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    backgroundGifUrl: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGZ4N3J3a3BsanVsdG1kZ2J2aTltbnpzZncyaDkxbXp5bWJlMGZ5cyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ACNjnZSKlqPGwxcSi6/giphy.gif',
+    youtubeVideoId: 'tsBh6ifijeY',
+    musicStartSeconds: 1,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@roccoswish', icon: 'youtube' },
+    { label: 'Instagram', href: 'https://www.instagram.com/lemxry_/', icon: 'instagram' },
+    { label: 'Spotify', href: 'https://open.spotify.com/user/mkgyxf6h21yht7p6bjqr1g3mf?si=3eae748c6b1044e6', icon: 'spotify' }
+    ]
   }
 }
 
