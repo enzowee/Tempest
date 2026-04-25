@@ -167,7 +167,7 @@ const MEMBER_PREFERENCES = {
   },
   dwight: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
+    youtubeVideoId: 'LnqItp2XlQo',
     musicStartSeconds: 0,
     showMusicDock: false,
     socialLinks: []
@@ -249,11 +249,14 @@ const MEMBER_PREFERENCES = {
     socialLinks: []
   },
   wei: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
+    backgroundGifUrl: 'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdGE2aGhland1MjM0a3cxeXRybGRyenc5NjYyampoYW9meWsyeWVjaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/4GAtFFshEFP3foLzVT/giphy.gif',
+    youtubeVideoId: 'ocpDEOXABWg',
     musicStartSeconds: 0,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@weii-777', icon: 'youtube' },
+    { label: 'Spotify', href: 'https://open.spotify.com/user/31z6paqe2cexrolbrnrvfk4g6bde?si=72034a7f46864d85&nd=1&dlsi=fe298b9091eb4063', icon: 'spotify' }
+    ]
   },
   daniel: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
@@ -275,10 +278,13 @@ const MEMBER_PREFERENCES = {
   },
   jaja: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    youtubeVideoId: 'iAsg3H6fO6w',
+    musicStartSeconds: 105,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@YowitsmeJA', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@hiitsjaaaaaa', icon: 'tiktok' }
+    ]
   },
   sela: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
