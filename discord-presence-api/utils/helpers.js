@@ -63,6 +63,30 @@ const getAvatarDecorationUrl = (user) => {
     );
 };
 
+const resolveDiscordActivityAssetUrl = (asset, applicationId) => {
+    if (!asset) {
+        return null;
+    }
+
+    if (asset.startsWith('spotify:')) {
+        return `https://i.scdn.co/image/${asset.replace('spotify:', '')}`;
+    }
+
+    if (asset.startsWith('mp:')) {
+        return `https://media.discordapp.net/${asset.slice(3)}`;
+    }
+
+    if (asset.startsWith('http://') || asset.startsWith('https://')) {
+        return asset;
+    }
+
+    if (applicationId) {
+        return `https://cdn.discordapp.com/app-assets/${applicationId}/${asset}.png`;
+    }
+
+    return null;
+};
+
 const formatUserData = (user, member, presence) => {
     const userData = {
         username: user.username,
@@ -107,15 +131,18 @@ const formatUserData = (user, member, presence) => {
                         end: activity.timestamps.end
                     } : null,
                     applicationId: activity.applicationId || null,
-                    url: activity.url || null
+                    url: activity.url || null,
+                    largeImageText: activity.assets?.largeText || null,
+                    smallImageText: activity.assets?.smallText || null,
+                    largeImageUrl: resolveDiscordActivityAssetUrl(activity.assets?.largeImage, activity.applicationId),
+                    smallImageUrl: resolveDiscordActivityAssetUrl(activity.assets?.smallImage, activity.applicationId)
                 };
 
                 if (activity.name === 'Spotify' && activity.type === 2) {
                     baseActivity.artist = activity.state;
                     baseActivity.song = activity.details;
                     baseActivity.album = activity.assets?.largeText || null;
-                    baseActivity.albumArt = activity.assets?.largeImage ?
-                        `https://i.scdn.co/image/${activity.assets.largeImage.replace('spotify:', '')}` : null;
+                    baseActivity.albumArt = resolveDiscordActivityAssetUrl(activity.assets?.largeImage, activity.applicationId);
                 }
 
                 return baseActivity;
@@ -133,5 +160,6 @@ module.exports = {
     corsOriginCheck,
     getMember,
     getAvatarDecorationUrl,
+    resolveDiscordActivityAssetUrl,
     formatUserData
 };

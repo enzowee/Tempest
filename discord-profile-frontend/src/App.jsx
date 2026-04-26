@@ -13,8 +13,9 @@ const DEFAULT_USER_ID = '462342010330677258'
 const VIDEO_BACKGROUND = '/background.mp4'
 const DISPLAY_SONG_VIDEO_ID = 'kiSF-ix8tXA'
 const DISPLAY_SONG_START_SECONDS = 0
-const DISPLAY_SONG_VOLUME = 55
+const DISPLAY_SONG_VOLUME = 45
 const DISPLAY_SONG_PAUSED_STORAGE_KEY = 'global-display-song-paused'
+const TEMPEST_FACEBOOK_URL = 'https://www.facebook.com/TempestFederation2024'
 let youtubeApiPromise
 
 const loadYouTubeApi = () => {
@@ -186,6 +187,8 @@ function App() {
   const isGalleryPath = lowerPath.startsWith('/gallery')
 
   const isHomePath = lowerPath === '/'
+  const isMembersPath = lowerPath === '/members'
+  const showHelpIconLink = isHomePath || isMembersPath || isGalleryPath
 
   useEffect(() => {
     if (isHomePath) {
@@ -377,6 +380,19 @@ function App() {
         <source src={VIDEO_BACKGROUND} type="video/mp4" />
       </video>
       <div className={`background-overlay ${isImmersivePath ? 'hidden' : ''}`} aria-hidden="true" />
+
+      {showHelpIconLink ? (
+        <a
+          className="help-icon-link"
+          href={TEMPEST_FACEBOOK_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open Tempest Federation Facebook page"
+          title="Help"
+        >
+          <span className="help-icon-glyph" aria-hidden="true">?</span>
+        </a>
+      ) : null}
 
       {!isImmersivePath && <TopNav currentPath={normalizedPath} onNavigate={navigate} />}
 

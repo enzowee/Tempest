@@ -87,11 +87,14 @@ const MEMBER_PREFERENCES = {
     ]
   },
   yujin: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
+    backgroundGifUrl: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbnpncTZpNzJvbzFjZm00OWh2YXUxM2prdjdqZGEzcnNsbHI3OHljMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7hs104girnRKxvtoOZ/giphy.gif',
+    youtubeVideoId: 'A8vCSJwdq7c',
     musicStartSeconds: 0,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+     { label: 'YouTube', href: 'https://www.youtube.com/@yjintmpst', icon: 'youtube' },
+     { label: 'TikTok', href: 'https://www.tiktok.com/@_oyasumi07?_r=1&_t=ZS-95rO6qNs2gD', icon: 'tiktok' } 
+    ]
   },
   zed: {
     backgroundGifUrl: 'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ2Jla2hmNnptbnF2ajQ3eno1OTdyYzhmMmVwM2F0cHdoYzRrZ2lkaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/J9WeFYwiv0jcxE78q0/giphy.gif',
@@ -226,15 +229,19 @@ const MEMBER_PREFERENCES = {
   },
   ken: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    youtubeVideoId: 'Q_ljNRC8qqM',
+    musicStartSeconds: 50,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+    { label: 'YouTube', href: 'https://www.youtube.com/@Ken_Acosta', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@kdreyessss?lang=en', icon: 'tiktok' },
+    { label: 'Instagram', href: 'https://www.instagram.com/defnotttkenn/', icon: 'instagram' }
+    ]
   },
   deither: {
     backgroundGifUrl: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmpzem00dmhybzluY3AycGVyN3QzZ2lvcG5wM3QyaGNmMXFwcmQ2ZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/fRFK42AiiLDgs/giphy.gif',
-    youtubeVideoId: '94AFAL8s-L8',
-    musicStartSeconds: 55,
+    youtubeVideoId: '7LFycuPVpuY',
+    musicStartSeconds: 35,
     showMusicDock: false,
     socialLinks: [
     { label: 'YouTube', href: 'https://www.youtube.com/@itsurboydeither', icon: 'youtube' },

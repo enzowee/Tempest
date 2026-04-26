@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react'
 import './Profile.css'
 
 const ACTIVITY_TYPE_LABELS = {
@@ -32,10 +33,26 @@ const toReadableActivity = (data) => {
     const typeLabel = topActivity.typeName || ACTIVITY_TYPE_LABELS[topActivity.type] || 'Active'
     const name = topActivity.song || topActivity.details || topActivity.name || ''
     const extra = topActivity.artist || topActivity.state || topActivity.album || ''
+    const imageUrl = topActivity.albumArt || topActivity.largeImageUrl || topActivity.smallImageUrl || null
+    const startedAt = Number(topActivity?.timestamps?.start || 0) || null
+
+    const primaryText =
+      topActivity.type === 0
+        ? (topActivity.name || name || typeLabel)
+        : (name || topActivity.name || typeLabel)
+
+    const detailText = topActivity.type === 0 ? '' : extra
 
     return {
       title: name ? `${typeLabel} - ${name}` : typeLabel,
-      detail: extra
+      detail: extra,
+      typeLabel,
+      primaryText,
+      detailText,
+      type: topActivity.type,
+      startedAt,
+      imageUrl,
+      imageAlt: topActivity.largeImageText || topActivity.smallImageText || topActivity.name || typeLabel
     }
   }
 
@@ -74,6 +91,92 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
   const showStatusLine = variant === 'enzo'
   const activity = toReadableActivity(data)
   const customStatusText = toReadableCustomStatus(data)
+  const shouldShowCustomStatusCloud = Boolean(customStatusText) && !activity
+  const shouldShowListeningAlbum = Boolean(activity?.imageUrl) && activity?.type === 2
+  const [activityNow, setActivityNow] = useState(Date.now())
+
+  const shouldMarqueeTitle = Boolean(activity?.primaryText && activity.primaryText.length > 26)
+  const shouldMarqueeDetail = Boolean(activity?.detailText && activity.detailText.length > 34)
+
+  useEffect(() => {
+    if (!(activity?.type === 0 && activity?.startedAt)) {
+      return undefined
+    }
+
+    setActivityNow(Date.now())
+    const timerId = window.setInterval(() => {
+      setActivityNow(Date.now())
+    }, 1000)
+
+    return () => {
+      window.clearInterval(timerId)
+    }
+  }, [activity?.type, activity?.startedAt])
+
+  const activityElapsedLabel = useMemo(() => {
+    if (!(activity?.type === 0 && activity?.startedAt)) {
+      return ''
+    }
+
+    const elapsedSeconds = Math.max(0, Math.floor((activityNow - activity.startedAt) / 1000))
+    const hours = Math.floor(elapsedSeconds / 3600)
+    const minutes = Math.floor((elapsedSeconds % 3600) / 60)
+    const seconds = elapsedSeconds % 60
+
+    if (hours > 0) {
+      return `${String(hours)}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+    }
+
+    return `${String(minutes)}:${String(seconds).padStart(2, '0')}`
+  }, [activity?.type, activity?.startedAt, activityNow])
+
+  const renderActivityTypeIcon = (type) => {
+    if (type === 0) {
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7.5 8C5 8 3 10 3 12.5S5 17 7.5 17c1.3 0 2.45-.55 3.25-1.42h2.5C14.05 16.45 15.2 17 16.5 17 19 17 21 15 21 12.5S19 8 16.5 8c-1.3 0-2.45.55-3.25 1.42h-2.5A4.48 4.48 0 0 0 7.5 8zm-1.75 3h1.5V9.5h1.5V11h1.5v1.5h-1.5V14h-1.5v-1.5h-1.5V11zm10 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zm2.5-1a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" />
+        </svg>
+      )
+    }
+
+    if (type === 2) {
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 18a3 3 0 1 1-2-2.82V6.8L19 4v9a3 3 0 1 1-2-2.82V6.7L10 8.2V18z" />
+        </svg>
+      )
+    }
+
+    if (type === 1) {
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+        </svg>
+      )
+    }
+
+    if (type === 3) {
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm8 4.5v5l4-2.5-4-2.5z" />
+        </svg>
+      )
+    }
+
+    if (type === 5) {
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 3h10v4h3v4a8 8 0 0 1-6 7.75V21h3v2H7v-2h3v-2.25A8 8 0 0 1 4 11V7h3V3zm-1 6v2a6 6 0 0 0 12 0V9h-2v2H8V9H6z" />
+        </svg>
+      )
+    }
+
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-1l-2.4 2.4a1 1 0 0 1-1.7-.7V17h-4a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4zm1.5 4.5h2v2h-2v-2zm5 0h2v2h-2v-2z" />
+      </svg>
+    )
+  }
 
   const renderSocialIcon = (icon = '') => {
     const normalized = icon.toLowerCase()
@@ -129,9 +232,11 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
     )
   }
 
+  const hasActivity = variant === 'enzo' && Boolean(activity)
+
   return (
     <div
-      className={`profile-card profile-card-${variant}${onClick ? ' profile-card-clickable' : ''}`}
+      className={`profile-card profile-card-${variant}${onClick ? ' profile-card-clickable' : ''}${hasActivity ? ' has-activity' : ''}`}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -161,7 +266,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
           <span className={`presence-dot ${status}`} aria-label={statusLabel} title={statusLabel}>
             {/* Solid presence dots using CSS background color */}
           </span>
-          {customStatusText ? (
+          {shouldShowCustomStatusCloud ? (
             <div className="profile-custom-status-cloud" aria-label={`Custom status ${customStatusText}`}>
               <span className="profile-custom-status-cloud-orb profile-custom-status-cloud-orb-a" aria-hidden="true" />
               <p className="profile-custom-status-text" aria-live="polite" title={customStatusText}>
@@ -177,9 +282,49 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
             <p className="profile-status-text">{usernameHandle}</p>
           ) : null}
           {variant === 'enzo' && activity ? (
-            <p className="profile-activity-inline" aria-live="polite" title={activity.detail || activity.title}>
-              {activity.detail ? `${activity.title} - ${activity.detail}` : activity.title}
-            </p>
+            <div className="profile-activity-inline" aria-live="polite" title={activity.detail ? `${activity.title} - ${activity.detail}` : activity.title}>
+              <p className="profile-activity-kicker">{activity.typeLabel}</p>
+              <span className="profile-activity-icon-shell" aria-hidden="true">
+                {shouldShowListeningAlbum ? (
+                  <img
+                    className="profile-activity-image"
+                    src={activity.imageUrl}
+                    alt=""
+                    title={activity.imageAlt}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="profile-activity-type-icon">{renderActivityTypeIcon(activity.type)}</span>
+                )}
+              </span>
+              <span className="profile-activity-copy">
+                {shouldMarqueeTitle ? (
+                  <span className="profile-activity-title is-marquee">
+                    <span>{activity.primaryText}</span>
+                    <span aria-hidden="true">{activity.primaryText}</span>
+                  </span>
+                ) : (
+                  <span className="profile-activity-title">{activity.primaryText}</span>
+                )}
+                {activityElapsedLabel ? (
+                  <span className="profile-activity-elapsed">
+                    <svg className="profile-activity-elapsed-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7.5 8C5 8 3 10 3 12.5S5 17 7.5 17c1.3 0 2.45-.55 3.25-1.42h2.5C14.05 16.45 15.2 17 16.5 17 19 17 21 15 21 12.5S19 8 16.5 8c-1.3 0-2.45.55-3.25 1.42h-2.5A4.48 4.48 0 0 0 7.5 8zm-1.75 3h1.5V9.5h1.5V11h1.5v1.5h-1.5V14h-1.5v-1.5h-1.5V11zm10 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zm2.5-1a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" />
+                    </svg>
+                    {activityElapsedLabel}
+                  </span>
+                ) : activity.detailText ? (
+                  shouldMarqueeDetail ? (
+                    <span className="profile-activity-detail is-marquee is-marquee-slow">
+                      <span>{activity.detailText}</span>
+                      <span aria-hidden="true">{activity.detailText}</span>
+                    </span>
+                  ) : (
+                    <span className="profile-activity-detail">{activity.detailText}</span>
+                  )
+                ) : null}
+              </span>
+            </div>
           ) : null}
           {socialLinks.length > 0 ? (
             <div className="enzo-social-links profile-social-links" aria-label="Social links">

@@ -92,7 +92,7 @@ const extractYouTubeVideoId = (input = '') => {
 function MemberPage({ loading, error, userData, member, currentPath, onNavigate, socket }) {
   const [entered, setEntered] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [volume, setVolume] = useState(65)
+  const [volume, setVolume] = useState(45)
   const [memberLiveData, setMemberLiveData] = useState(null)
   const [memberLoading, setMemberLoading] = useState(false)
   const [memberError, setMemberError] = useState(null)
