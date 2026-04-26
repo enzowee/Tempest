@@ -98,8 +98,9 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
   const [memberError, setMemberError] = useState(null)
   const [pagePreferences, setPagePreferences] = useState(null)
   const [preferenceNotice, setPreferenceNotice] = useState('')
-  const [viewCount, setViewCount] = useState(0)
+  const [viewCount, setViewCount] = useState(null)
   const [countedView, setCountedView] = useState(false)
+  const [viewCountError, setViewCountError] = useState(null)
   const playerRef = useRef(null)
 
   const safelyControlMemberPlayer = (action) => {
@@ -181,9 +182,10 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
 
   useEffect(() => {
     setCountedView(false)
+    setViewCountError(null)
 
     if (!memberSlug) {
-      setViewCount(0)
+      setViewCount(null)
       return
     }
 
@@ -203,11 +205,13 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
         }
 
         const nextCount = Number(data?.count)
-        setViewCount(Number.isFinite(nextCount) ? nextCount : 0)
+        const safeCount = Number.isFinite(nextCount) ? nextCount : null
+        setViewCount(safeCount)
       })
       .catch(() => {
         if (!cancelled) {
-          setViewCount(0)
+          setViewCount(null)
+          setViewCountError('View count unavailable')
         }
       })
 
@@ -243,10 +247,12 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
 
         const nextCount = Number(data?.count)
         setViewCount((previous) => (Number.isFinite(nextCount) ? nextCount : previous))
+        setViewCountError(null)
         setCountedView(true)
       })
       .catch(() => {
         if (!cancelled) {
+          setViewCountError('View count unavailable')
           setCountedView(true)
         }
       })
@@ -595,6 +601,7 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
           socialLinks={activePreferences.socialLinks}
           viewCount={viewCount}
         />
+        {viewCountError ? <p className="member-inline-note">{viewCountError}</p> : null}
         {memberLoading ? <p className="member-inline-note">Loading live member data...</p> : null}
         {memberError ? <p className="member-inline-note">Live data unavailable for this member right now.</p> : null}
       </main>

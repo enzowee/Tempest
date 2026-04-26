@@ -80,6 +80,9 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
     return <div className="profile-empty">No user data</div>
   }
 
+  const hasViewCount = Number.isFinite(Number(viewCount))
+  const resolvedViewCount = hasViewCount ? Number(viewCount) : null
+
   const username = data.displayName || data.username || 'Unknown user'
   const usernameHandle = data.username
     ? (data.username.startsWith('@') ? data.username : `@${data.username}`)
@@ -133,9 +136,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
   const renderActivityTypeIcon = (type) => {
     if (type === 0) {
       return (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7.5 8C5 8 3 10 3 12.5S5 17 7.5 17c1.3 0 2.45-.55 3.25-1.42h2.5C14.05 16.45 15.2 17 16.5 17 19 17 21 15 21 12.5S19 8 16.5 8c-1.3 0-2.45.55-3.25 1.42h-2.5A4.48 4.48 0 0 0 7.5 8zm-1.75 3h1.5V9.5h1.5V11h1.5v1.5h-1.5V14h-1.5v-1.5h-1.5V11zm10 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zm2.5-1a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" />
-        </svg>
+        <img className="profile-activity-playing-gif" src="/playing-activity.gif" alt="" aria-hidden="true" />
       )
     }
 
@@ -346,11 +347,11 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
         </div>
       </div>
       {variant === 'enzo' ? (
-        <span className="profile-views-chip" title="Profile views" aria-label={`Profile views ${viewCount ?? 0}`}>
+        <span className="profile-views-chip" title="Profile views" aria-label={resolvedViewCount != null ? `Profile views ${resolvedViewCount}` : 'Profile views unavailable'}>
           <svg className="profile-views-eye" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5C6.4 5 2.1 8.5 1 12c1.1 3.5 5.4 7 11 7s9.9-3.5 11-7c-1.1-3.5-5.4-7-11-7zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" />
           </svg>
-          <span className="profile-views-count">{viewCount ?? 0}</span>
+          <span className="profile-views-count">{resolvedViewCount != null ? resolvedViewCount : '--'}</span>
         </span>
       ) : null}
 
