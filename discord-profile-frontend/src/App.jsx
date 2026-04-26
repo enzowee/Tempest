@@ -414,6 +414,10 @@ function App() {
               src={`https://i.ytimg.com/vi/${DISPLAY_SONG_VIDEO_ID}/hqdefault.jpg`}
               alt="Display track cover"
             />
+            <div className="enzo-music-meta">
+              <p className="enzo-music-source">YouTube</p>
+              <p className="enzo-music-title">Now Playing</p>
+            </div>
             <button
               type="button"
               className={`enzo-music-toggle ${displaySongPlaying ? 'is-playing' : 'is-paused'}`}
@@ -451,7 +455,7 @@ function App() {
 
       <div id="global-display-youtube-player" className="enzo-youtube-host" aria-hidden="true" />
 
-      <p className="developed-credit">Developed by Enzo</p>
+      <p className="developed-credit">DEVELOPED BY ENZO</p>
     </div>
   )
 }

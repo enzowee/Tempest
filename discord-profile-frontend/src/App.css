@@ -13,10 +13,11 @@
 
 .developed-credit {
   position: fixed;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
   margin: 0;
+  text-align: center;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -376,7 +377,7 @@
   .display-song-dock-shell {
     right: 12px;
     bottom: 12px;
-    --display-dock-width: min(224px, calc(100vw - 24px));
+    --display-dock-width: min(320px, calc(100vw - 24px));
     --display-dock-shift: calc(var(--display-dock-width) + 16px);
   }
 }
@@ -674,7 +675,7 @@
 }
 
 .display-song-dock-shell {
-  --display-dock-width: min(238px, calc(100vw - 32px));
+  --display-dock-width: min(332px, calc(100vw - 32px));
   --display-dock-shift: calc(var(--display-dock-width) + 20px);
   position: fixed;
   right: 16px;
@@ -736,34 +737,7 @@
 }
 
 .global-display-music-dock {
-  grid-template-columns: 34px auto 96px;
   width: var(--display-dock-width);
-  padding: 7px 8px;
-  gap: 7px;
-}
-
-.global-display-music-dock .enzo-music-cover {
-  width: 34px;
-  height: 34px;
-}
-
-.global-display-music-dock .enzo-music-toggle {
-  width: 30px;
-  height: 30px;
-  justify-self: center;
-}
-
-.global-display-music-dock .enzo-music-toggle svg {
-  width: 14px;
-  height: 14px;
-}
-
-.global-display-music-dock .enzo-music-controls {
-  gap: 6px;
-}
-
-.global-display-music-dock .enzo-volume-slider {
-  width: 100%;
 }
 
 .enzo-music-cover {
@@ -1198,7 +1172,7 @@
   }
 
   .display-song-dock-shell {
-    --display-dock-width: min(260px, calc(100vw - 24px));
+    --display-dock-width: min(320px, calc(100vw - 24px));
     --display-dock-shift: calc(var(--display-dock-width) + 16px);
     right: 12px;
     bottom: max(12px, env(safe-area-inset-bottom));
@@ -1211,15 +1185,6 @@
   .display-song-hide-btn {
     left: -22px;
     width: 22px;
-    height: 32px;
-  }
-
-  .global-display-music-dock {
-    grid-template-columns: 32px auto 92px;
-  }
-
-  .global-display-music-dock .enzo-music-cover {
-    width: 32px;
     height: 32px;
   }
 
@@ -1377,7 +1342,7 @@
   }
 
   .display-song-dock-shell {
-    --display-dock-width: 200px;
+    --display-dock-width: 280px;
     bottom: 6px;
     right: 8px;
   }

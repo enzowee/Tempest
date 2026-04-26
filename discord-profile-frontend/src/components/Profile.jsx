@@ -64,18 +64,13 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
   }
 
   const username = data.displayName || data.username || 'Unknown user'
+  const usernameHandle = data.username
+    ? (data.username.startsWith('@') ? data.username : `@${data.username}`)
+    : username
   const status = data.status || 'offline'
   const avatarUrl = data.avatarUrl
   const avatarDecorationUrl = data.avatarDecorationUrl
   const statusLabel = status === 'offline' ? 'invisible' : status
-  const statusText =
-    status === 'dnd'
-      ? 'Do Not Disturb'
-      : status === 'idle'
-        ? 'Idle'
-        : status === 'offline'
-          ? 'Offline'
-          : 'Online'
   const showStatusLine = variant === 'enzo'
   const activity = toReadableActivity(data)
   const customStatusText = toReadableCustomStatus(data)
@@ -179,10 +174,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
           <h2 className="username">{username}</h2>
           {subtitle ? <p className="profile-subtitle">{subtitle}</p> : null}
           {showStatusLine ? (
-            <p className="profile-status-text">
-              <span className={`status-bullet ${status}`} aria-hidden="true" />
-              {statusText}
-            </p>
+            <p className="profile-status-text">{usernameHandle}</p>
           ) : null}
           {variant === 'enzo' && activity ? (
             <p className="profile-activity-inline" aria-live="polite" title={activity.detail || activity.title}>

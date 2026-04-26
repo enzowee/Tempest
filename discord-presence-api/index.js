@@ -1,6 +1,6 @@
 const { setupDiscordHandlers } = require('./discord');
 const { initializeWebSocketServer } = require('./websocket');
-const { isOptedOut, optOutUser, optInUser, deepEqual, corsOriginCheck, getMember, formatUserData } = require('./utils');
+const { isOptedOut, optOutUser, optInUser, deepEqual, corsOriginCheck, getMember, formatUserData, getViewCount, incrementViewCount } = require('./utils');
 
 require('dotenv').config();
 const express = require('express');
@@ -76,6 +76,8 @@ const routesDeps = {
     getGuild,
     getMember,
     formatUserData,
+    getViewCount,
+    incrementViewCount,
     userDataCache,
     CACHE_TTL
 };

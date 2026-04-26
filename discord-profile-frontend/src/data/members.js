@@ -52,9 +52,9 @@ const DEFAULT_MEMBER_PREFERENCES = {
 
 const MEMBER_PREFERENCES = {
   enzo: {
-    backgroundGifUrl: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2hweTQ1bHNrNWNseG5sbHR6ZDM0NGFoYzR5NnU2emJhYjYyd3N6NSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qyUJmARdRq7HlQgT5Z/giphy.gif',
-    youtubeVideoId: 'R_rUYuFtNO4',
-    musicStartSeconds: 29,
+    backgroundGifUrl: 'https://i.gifer.com/5IUl.gif',
+    youtubeVideoId: 'rvaX-3xBEtI',
+    musicStartSeconds: 5,
     showMusicDock: true,
     socialLinks: [
       { label: 'YouTube', href: 'https://www.youtube.com/@prcvltmpst', icon: 'youtube' },

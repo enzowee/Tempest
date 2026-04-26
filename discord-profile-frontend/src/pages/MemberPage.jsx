@@ -116,6 +116,16 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
     }
   }
 
+  const memberSlug = member ? toMemberSlug(member.name) : ''
+  const basePreferences = useMemo(() => getMemberPreferences(memberSlug), [memberSlug])
+  const activePreferences = {
+    ...FALLBACK_MEMBER_PREFERENCES,
+    ...basePreferences,
+    ...(pagePreferences || {})
+  }
+  const shouldRenderMusic = Boolean(activePreferences.youtubeVideoId)
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+
   const safeStorageGet = (key) => {
     try {
       return window.localStorage.getItem(key)
@@ -139,17 +149,6 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
       // Ignore storage remove errors
     }
   }
-
-  const getViewCountStorageKey = (slug) => `member-profile-views:${slug}`
-
-  const memberSlug = member ? toMemberSlug(member.name) : ''
-  const basePreferences = useMemo(() => getMemberPreferences(memberSlug), [memberSlug])
-  const activePreferences = {
-    ...FALLBACK_MEMBER_PREFERENCES,
-    ...basePreferences,
-    ...(pagePreferences || {})
-  }
-  const shouldRenderMusic = Boolean(activePreferences.youtubeVideoId)
 
   useEffect(() => {
     if (!canEditMemberPreferences) {
@@ -188,21 +187,74 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
       return
     }
 
-    const existing = Number(safeStorageGet(getViewCountStorageKey(memberSlug)) || '0')
-    setViewCount(Number.isFinite(existing) ? existing : 0)
-  }, [memberSlug])
+    let cancelled = false
+
+    fetch(`${apiUrl}/views/${memberSlug}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch view count')
+        }
+
+        return response.json()
+      })
+      .then((data) => {
+        if (cancelled) {
+          return
+        }
+
+        const nextCount = Number(data?.count)
+        setViewCount(Number.isFinite(nextCount) ? nextCount : 0)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setViewCount(0)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [memberSlug, apiUrl])
 
   useEffect(() => {
     if (!entered || countedView || !memberSlug) {
       return
     }
 
-    const existing = Number(safeStorageGet(getViewCountStorageKey(memberSlug)) || '0')
-    const nextCount = (Number.isFinite(existing) ? existing : 0) + 1
-    safeStorageSet(getViewCountStorageKey(memberSlug), String(nextCount))
-    setViewCount(nextCount)
-    setCountedView(true)
-  }, [entered, countedView, memberSlug])
+    let cancelled = false
+
+    fetch(`${apiUrl}/views/${memberSlug}/increment`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to increment view count')
+        }
+
+        return response.json()
+      })
+      .then((data) => {
+        if (cancelled) {
+          return
+        }
+
+        const nextCount = Number(data?.count)
+        setViewCount((previous) => (Number.isFinite(nextCount) ? nextCount : previous))
+        setCountedView(true)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCountedView(true)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [entered, countedView, memberSlug, apiUrl])
 
   useEffect(() => {
     setEntered(false)
@@ -226,8 +278,6 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
     }
 
     setMemberLoading(true)
-
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
     fetch(`${apiUrl}/user/${member.userId}`)
       .then((response) => {

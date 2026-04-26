@@ -160,35 +160,10 @@
 
 .profile-status-text {
   margin: 22px 0 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  display: inline-block;
   font-size: 1.1rem;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.78);
-}
-
-.status-bullet {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #8e9297;
-}
-
-.status-bullet.online {
-  background: #3ba55c;
-}
-
-.status-bullet.idle {
-  background: #faa61a;
-}
-
-.status-bullet.dnd {
-  background: #ed4245;
-}
-
-.status-bullet.offline {
-  background: #747f8d;
 }
 
 .profile-card-enzo {
@@ -373,11 +348,6 @@
 .profile-card-enzo .profile-social-links .enzo-social-link svg {
   width: 17px;
   height: 17px;
-}
-
-.profile-card-enzo .status-bullet {
-  width: 18px;
-  height: 18px;
 }
 
 .profile-empty {

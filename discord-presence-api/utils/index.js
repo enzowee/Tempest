@@ -1,5 +1,6 @@
 const { isOptedOut, optOutUser, optInUser } = require('./optOut');
 const { deepEqual, corsOriginCheck, getMember, formatUserData } = require('./helpers');
+const { getViewCount, incrementViewCount } = require('./fileSystem');
 
 module.exports = {
     isOptedOut,
@@ -8,5 +9,7 @@ module.exports = {
     deepEqual,
     corsOriginCheck,
     getMember,
-    formatUserData
+    formatUserData,
+    getViewCount,
+    incrementViewCount
 };

@@ -9,9 +9,13 @@ function initializeRoutes(deps) {
         getGuild,
         getMember,
         formatUserData,
+        getViewCount,
+        incrementViewCount,
         userDataCache,
         CACHE_TTL
     } = deps;
+
+    const isValidViewSlug = (slug) => /^[a-z0-9-]{1,64}$/i.test(slug);
 
     const limiter = rateLimit({
         windowMs: 15 * 60 * 1000,
@@ -25,6 +29,7 @@ function initializeRoutes(deps) {
     });
 
     router.use('/user', limiter);
+    router.use('/views', limiter);
 
     router.get('/', (req, res) => {
         res.json({
@@ -142,6 +147,44 @@ function initializeRoutes(deps) {
                 details: error.message
             });
         }
+    });
+
+    router.get('/views/:slug', (req, res) => {
+        const { slug } = req.params;
+
+        if (!isValidViewSlug(slug)) {
+            return res.status(400).json({
+                error: 'Invalid member slug',
+                details: 'Slug must contain only letters, numbers, and hyphens.'
+            });
+        }
+
+        const normalizedSlug = slug.toLowerCase();
+        const count = getViewCount(normalizedSlug);
+
+        return res.json({
+            slug: normalizedSlug,
+            count
+        });
+    });
+
+    router.post('/views/:slug/increment', (req, res) => {
+        const { slug } = req.params;
+
+        if (!isValidViewSlug(slug)) {
+            return res.status(400).json({
+                error: 'Invalid member slug',
+                details: 'Slug must contain only letters, numbers, and hyphens.'
+            });
+        }
+
+        const normalizedSlug = slug.toLowerCase();
+        const count = incrementViewCount(normalizedSlug);
+
+        return res.json({
+            slug: normalizedSlug,
+            count
+        });
     });
 
     router.get('/health', (() => {
