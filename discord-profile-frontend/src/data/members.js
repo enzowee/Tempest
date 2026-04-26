@@ -36,7 +36,9 @@ export const MEMBERS = [
   { name: 'Symbian', title: 'Brother', role: 'grid', userId: '1494545744751886399' },
   { name: 'Tosh', title: 'Brother', role: 'grid', userId: '914572074356449280' },
   { name: 'Rocco', title: 'Brother', role: 'grid', userId: '251878723094052864' },
-  { name: 'Deither', title: 'Brother', role: 'grid', userId: '850372491556814849' }
+  { name: 'Deither', title: 'Brother', role: 'grid', userId: '850372491556814849' },
+  { name: 'Kuma', title: 'Brother', role: 'grid', userId: '499908800296255488' },
+  { name: 'Cardo', title: 'Brother', role: 'grid', userId: '755835906249981983' }
 ]
 
 const DEFAULT_BACKGROUND_GIF =
@@ -359,6 +361,20 @@ const MEMBER_PREFERENCES = {
       { label: 'Instagram', href: 'https://www.instagram.com/lemxry_/', icon: 'instagram' },
       { label: 'Spotify', href: 'https://open.spotify.com/user/mkgyxf6h21yht7p6bjqr1g3mf?si=3eae748c6b1044e6', icon: 'spotify' }
     ]
+  },
+  kuma: {
+    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
+    youtubeVideoId: '',
+    musicStartSeconds: 0,
+    showMusicDock: false,
+    socialLinks: []
+  },
+  cardo: {
+    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
+    youtubeVideoId: '',
+    musicStartSeconds: 0,
+    showMusicDock: false,
+    socialLinks: []
   }
 }
 
