@@ -92,15 +92,14 @@ const extractYouTubeVideoId = (input = '') => {
 function MemberPage({ loading, error, userData, member, currentPath, onNavigate, socket }) {
   const [entered, setEntered] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [volume, setVolume] = useState(45)
+  const [volume, setVolume] = useState(50)
   const [memberLiveData, setMemberLiveData] = useState(null)
   const [memberLoading, setMemberLoading] = useState(false)
   const [memberError, setMemberError] = useState(null)
   const [pagePreferences, setPagePreferences] = useState(null)
   const [preferenceNotice, setPreferenceNotice] = useState('')
-  const [viewCount, setViewCount] = useState(null)
+  const [viewCount, setViewCount] = useState(0)
   const [countedView, setCountedView] = useState(false)
-  const [viewCountError, setViewCountError] = useState(null)
   const playerRef = useRef(null)
 
   const safelyControlMemberPlayer = (action) => {
@@ -182,10 +181,9 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
 
   useEffect(() => {
     setCountedView(false)
-    setViewCountError(null)
 
     if (!memberSlug) {
-      setViewCount(null)
+      setViewCount(0)
       return
     }
 
@@ -205,13 +203,11 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
         }
 
         const nextCount = Number(data?.count)
-        const safeCount = Number.isFinite(nextCount) ? nextCount : null
-        setViewCount(safeCount)
+        setViewCount(Number.isFinite(nextCount) ? nextCount : 0)
       })
       .catch(() => {
         if (!cancelled) {
-          setViewCount(null)
-          setViewCountError('View count unavailable')
+          setViewCount(0)
         }
       })
 
@@ -247,12 +243,10 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
 
         const nextCount = Number(data?.count)
         setViewCount((previous) => (Number.isFinite(nextCount) ? nextCount : previous))
-        setViewCountError(null)
         setCountedView(true)
       })
       .catch(() => {
         if (!cancelled) {
-          setViewCountError('View count unavailable')
           setCountedView(true)
         }
       })
@@ -601,7 +595,6 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
           socialLinks={activePreferences.socialLinks}
           viewCount={viewCount}
         />
-        {viewCountError ? <p className="member-inline-note">{viewCountError}</p> : null}
         {memberLoading ? <p className="member-inline-note">Loading live member data...</p> : null}
         {memberError ? <p className="member-inline-note">Live data unavailable for this member right now.</p> : null}
       </main>

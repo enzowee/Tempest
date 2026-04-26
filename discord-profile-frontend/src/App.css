@@ -26,66 +26,6 @@
   pointer-events: none;
 }
 
-.help-icon-link {
-  position: fixed;
-  top: max(84px, calc(env(safe-area-inset-top) + 72px));
-  left: max(12px, env(safe-area-inset-left));
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(6, 10, 12, 0.76);
-  color: rgba(255, 255, 255, 0.9);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 27;
-}
-
-.help-icon-glyph {
-  display: inline-block;
-  transform-origin: 60% 75%;
-  animation: helpIconWiggle 2.4s ease-in-out infinite;
-}
-
-@keyframes helpIconWiggle {
-  0%,
-  84%,
-  100% {
-    transform: rotate(0deg);
-  }
-
-  88% {
-    transform: rotate(-14deg);
-  }
-
-  92% {
-    transform: rotate(12deg);
-  }
-
-  96% {
-    transform: rotate(-8deg);
-  }
-}
-
-.help-icon-link:hover {
-  color: rgba(255, 255, 255, 1);
-  border-color: rgba(153, 255, 255, 0.48);
-  background: rgba(10, 16, 20, 0.9);
-}
-
-.help-icon-link:focus-visible {
-  outline: 2px solid #99ffff;
-  outline-offset: 2px;
-}
-
 .topbar {
   position: relative;
   z-index: 5;
@@ -218,13 +158,6 @@
 }
 
 @media (max-width: 640px) {
-  .help-icon-link {
-    width: 44px;
-    height: 44px;
-    top: max(74px, calc(env(safe-area-inset-top) + 64px));
-    left: max(8px, env(safe-area-inset-left));
-  }
-
   .topbar {
     padding-top: 8px;
   }
@@ -240,12 +173,6 @@
     min-height: 44px;
     display: inline-flex;
     align-items: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .help-icon-glyph {
-    animation: none;
   }
 }
 

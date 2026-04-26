@@ -59,7 +59,7 @@ const MEMBER_PREFERENCES = {
     socialLinks: [
       { label: 'YouTube', href: 'https://www.youtube.com/@prcvltmpst', icon: 'youtube' },
       { label: 'TikTok', href: 'https://www.tiktok.com/@1shanglyf', icon: 'tiktok' },
-      { label: 'Github', href: 'https://github.com/enzowee', icon: 'github'}
+      { label: 'Github', href: 'https://github.com/enzowee', icon: 'github' }
     ]
   },
   jek: {
@@ -82,8 +82,8 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 30,
     showMusicDock: true,
     socialLinks: [
-     { label: 'YouTube', href: 'https://www.youtube.com/@veanzentpastorfide', icon: 'youtube' },
-     { label: 'TikTok', href: 'https://www.tiktok.com/@kielllllllllllllllll', icon: 'tiktok' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@veanzentpastorfide', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@kielllllllllllllllll', icon: 'tiktok' }
     ]
   },
   yujin: {
@@ -92,8 +92,8 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 0,
     showMusicDock: false,
     socialLinks: [
-     { label: 'YouTube', href: 'https://www.youtube.com/@yjintmpst', icon: 'youtube' },
-     { label: 'TikTok', href: 'https://www.tiktok.com/@_oyasumi07?_r=1&_t=ZS-95rO6qNs2gD', icon: 'tiktok' } 
+      { label: 'YouTube', href: 'https://www.youtube.com/@yjintmpst', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@_oyasumi07?_r=1&_t=ZS-95rO6qNs2gD', icon: 'tiktok' }
     ]
   },
   zed: {
@@ -146,9 +146,9 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 48,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@saitmpstlee', icon: 'youtube' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@saiswyz', icon: 'tiktok' },
-    { label: 'Instagram', href: 'https://www.instagram.com/saixxiv/', icon: 'instagram' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@saitmpstlee', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@saiswyz', icon: 'tiktok' },
+      { label: 'Instagram', href: 'https://www.instagram.com/saixxiv/', icon: 'instagram' }
     ]
   },
   jxtin: {
@@ -157,8 +157,8 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 63,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@JxtnTempest', icon: 'youtube' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@oblvcks', icon: 'tiktok' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@JxtnTempest', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@oblvcks', icon: 'tiktok' }
     ]
   },
   vee: {
@@ -223,8 +223,8 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 0,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@zukiyaa', icon: 'youtube' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@kielllllllllllllllll', icon: 'tiktok' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@zukiyaa', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@kielllllllllllllllll', icon: 'tiktok' }
     ]
   },
   ken: {
@@ -233,9 +233,9 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 50,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@Ken_Acosta', icon: 'youtube' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@kdreyessss?lang=en', icon: 'tiktok' },
-    { label: 'Instagram', href: 'https://www.instagram.com/defnotttkenn/', icon: 'instagram' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@Ken_Acosta', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@kdreyessss?lang=en', icon: 'tiktok' },
+      { label: 'Instagram', href: 'https://www.instagram.com/defnotttkenn/', icon: 'instagram' }
     ]
   },
   deither: {
@@ -244,8 +244,8 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 35,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@itsurboydeither', icon: 'youtube' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@itsurboydeither', icon: 'tiktok' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@itsurboydeither', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@itsurboydeither', icon: 'tiktok' }
     ]
   },
   chrono: {
@@ -261,8 +261,8 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 0,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@weii-777', icon: 'youtube' },
-    { label: 'Spotify', href: 'https://open.spotify.com/user/31z6paqe2cexrolbrnrvfk4g6bde?si=72034a7f46864d85&nd=1&dlsi=fe298b9091eb4063', icon: 'spotify' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@weii-777', icon: 'youtube' },
+      { label: 'Spotify', href: 'https://open.spotify.com/user/31z6paqe2cexrolbrnrvfk4g6bde?si=72034a7f46864d85&nd=1&dlsi=fe298b9091eb4063', icon: 'spotify' }
     ]
   },
   daniel: {
@@ -278,9 +278,9 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 319,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@plhrry', icon: 'youtube' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@plhrry', icon: 'tiktok' },
-    { label: 'Instagram', href: 'https://www.instagram.com/plhrry/', icon: 'instagram'}
+      { label: 'YouTube', href: 'https://www.youtube.com/@plhrry', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@plhrry', icon: 'tiktok' },
+      { label: 'Instagram', href: 'https://www.instagram.com/plhrry/', icon: 'instagram' }
     ]
   },
   jaja: {
@@ -289,8 +289,8 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 105,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@YowitsmeJA', icon: 'youtube' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@hiitsjaaaaaa', icon: 'tiktok' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@YowitsmeJA', icon: 'youtube' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@hiitsjaaaaaa', icon: 'tiktok' }
     ]
   },
   sela: {
@@ -351,13 +351,13 @@ const MEMBER_PREFERENCES = {
   },
   rocco: {
     backgroundGifUrl: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGZ4N3J3a3BsanVsdG1kZ2J2aTltbnpzZncyaDkxbXp5bWJlMGZ5cyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ACNjnZSKlqPGwxcSi6/giphy.gif',
-    youtubeVideoId: 'tsBh6ifijeY',
-    musicStartSeconds: 1,
+    youtubeVideoId: 'nNJkh92SwUk',
+    musicStartSeconds: 33,
     showMusicDock: false,
     socialLinks: [
-    { label: 'YouTube', href: 'https://www.youtube.com/@roccoswish', icon: 'youtube' },
-    { label: 'Instagram', href: 'https://www.instagram.com/lemxry_/', icon: 'instagram' },
-    { label: 'Spotify', href: 'https://open.spotify.com/user/mkgyxf6h21yht7p6bjqr1g3mf?si=3eae748c6b1044e6', icon: 'spotify' }
+      { label: 'YouTube', href: 'https://www.youtube.com/@roccoswish', icon: 'youtube' },
+      { label: 'Instagram', href: 'https://www.instagram.com/lemxry_/', icon: 'instagram' },
+      { label: 'Spotify', href: 'https://open.spotify.com/user/mkgyxf6h21yht7p6bjqr1g3mf?si=3eae748c6b1044e6', icon: 'spotify' }
     ]
   }
 }

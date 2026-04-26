@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from 'react'
 import './Profile.css'
 
 const ACTIVITY_TYPE_LABELS = {
@@ -33,26 +32,13 @@ const toReadableActivity = (data) => {
     const typeLabel = topActivity.typeName || ACTIVITY_TYPE_LABELS[topActivity.type] || 'Active'
     const name = topActivity.song || topActivity.details || topActivity.name || ''
     const extra = topActivity.artist || topActivity.state || topActivity.album || ''
-    const imageUrl = topActivity.albumArt || topActivity.largeImageUrl || topActivity.smallImageUrl || null
-    const startedAt = Number(topActivity?.timestamps?.start || 0) || null
-
-    const primaryText =
-      topActivity.type === 0
-        ? (topActivity.name || name || typeLabel)
-        : (name || topActivity.name || typeLabel)
-
-    const detailText = topActivity.type === 0 ? '' : extra
+    const imageUrl = topActivity.albumArt || topActivity.largeImageUrl || null
 
     return {
-      title: name ? `${typeLabel} - ${name}` : typeLabel,
-      detail: extra,
       typeLabel,
-      primaryText,
-      detailText,
-      type: topActivity.type,
-      startedAt,
-      imageUrl,
-      imageAlt: topActivity.largeImageText || topActivity.smallImageText || topActivity.name || typeLabel
+      title: name,
+      detail: extra,
+      imageUrl
     }
   }
 
@@ -80,9 +66,6 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
     return <div className="profile-empty">No user data</div>
   }
 
-  const hasViewCount = Number.isFinite(Number(viewCount))
-  const resolvedViewCount = hasViewCount ? Number(viewCount) : null
-
   const username = data.displayName || data.username || 'Unknown user'
   const usernameHandle = data.username
     ? (data.username.startsWith('@') ? data.username : `@${data.username}`)
@@ -94,90 +77,6 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
   const showStatusLine = variant === 'enzo'
   const activity = toReadableActivity(data)
   const customStatusText = toReadableCustomStatus(data)
-  const shouldShowCustomStatusCloud = Boolean(customStatusText) && !activity
-  const shouldShowListeningAlbum = Boolean(activity?.imageUrl) && activity?.type === 2
-  const [activityNow, setActivityNow] = useState(Date.now())
-
-  const shouldMarqueeTitle = Boolean(activity?.primaryText && activity.primaryText.length > 26)
-  const shouldMarqueeDetail = Boolean(activity?.detailText && activity.detailText.length > 34)
-
-  useEffect(() => {
-    if (!(activity?.type === 0 && activity?.startedAt)) {
-      return undefined
-    }
-
-    setActivityNow(Date.now())
-    const timerId = window.setInterval(() => {
-      setActivityNow(Date.now())
-    }, 1000)
-
-    return () => {
-      window.clearInterval(timerId)
-    }
-  }, [activity?.type, activity?.startedAt])
-
-  const activityElapsedLabel = useMemo(() => {
-    if (!(activity?.type === 0 && activity?.startedAt)) {
-      return ''
-    }
-
-    const elapsedSeconds = Math.max(0, Math.floor((activityNow - activity.startedAt) / 1000))
-    const hours = Math.floor(elapsedSeconds / 3600)
-    const minutes = Math.floor((elapsedSeconds % 3600) / 60)
-    const seconds = elapsedSeconds % 60
-
-    if (hours > 0) {
-      return `${String(hours)}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-    }
-
-    return `${String(minutes)}:${String(seconds).padStart(2, '0')}`
-  }, [activity?.type, activity?.startedAt, activityNow])
-
-  const renderActivityTypeIcon = (type) => {
-    if (type === 0) {
-      return (
-        <img className="profile-activity-playing-gif" src="/playing-activity.gif" alt="" aria-hidden="true" />
-      )
-    }
-
-    if (type === 2) {
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M10 18a3 3 0 1 1-2-2.82V6.8L19 4v9a3 3 0 1 1-2-2.82V6.7L10 8.2V18z" />
-        </svg>
-      )
-    }
-
-    if (type === 1) {
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
-        </svg>
-      )
-    }
-
-    if (type === 3) {
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm8 4.5v5l4-2.5-4-2.5z" />
-        </svg>
-      )
-    }
-
-    if (type === 5) {
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7 3h10v4h3v4a8 8 0 0 1-6 7.75V21h3v2H7v-2h3v-2.25A8 8 0 0 1 4 11V7h3V3zm-1 6v2a6 6 0 0 0 12 0V9h-2v2H8V9H6z" />
-        </svg>
-      )
-    }
-
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7 7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-1l-2.4 2.4a1 1 0 0 1-1.7-.7V17h-4a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4zm1.5 4.5h2v2h-2v-2zm5 0h2v2h-2v-2z" />
-      </svg>
-    )
-  }
 
   const renderSocialIcon = (icon = '') => {
     const normalized = icon.toLowerCase()
@@ -233,11 +132,9 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
     )
   }
 
-  const hasActivity = variant === 'enzo' && Boolean(activity)
-
   return (
     <div
-      className={`profile-card profile-card-${variant}${onClick ? ' profile-card-clickable' : ''}${hasActivity ? ' has-activity' : ''}`}
+      className={`profile-card profile-card-${variant}${onClick ? ' profile-card-clickable' : ''}`}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -267,7 +164,7 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
           <span className={`presence-dot ${status}`} aria-label={statusLabel} title={statusLabel}>
             {/* Solid presence dots using CSS background color */}
           </span>
-          {shouldShowCustomStatusCloud ? (
+          {customStatusText ? (
             <div className="profile-custom-status-cloud" aria-label={`Custom status ${customStatusText}`}>
               <span className="profile-custom-status-cloud-orb profile-custom-status-cloud-orb-a" aria-hidden="true" />
               <p className="profile-custom-status-text" aria-live="polite" title={customStatusText}>
@@ -283,48 +180,22 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
             <p className="profile-status-text">{usernameHandle}</p>
           ) : null}
           {variant === 'enzo' && activity ? (
-            <div className="profile-activity-inline" aria-live="polite" title={activity.detail ? `${activity.title} - ${activity.detail}` : activity.title}>
-              <p className="profile-activity-kicker">{activity.typeLabel}</p>
-              <span className="profile-activity-icon-shell" aria-hidden="true">
-                {shouldShowListeningAlbum ? (
-                  <img
-                    className="profile-activity-image"
-                    src={activity.imageUrl}
-                    alt=""
-                    title={activity.imageAlt}
-                    loading="lazy"
-                  />
-                ) : (
-                  <span className="profile-activity-type-icon">{renderActivityTypeIcon(activity.type)}</span>
-                )}
-              </span>
-              <span className="profile-activity-copy">
-                {shouldMarqueeTitle ? (
-                  <span className="profile-activity-title is-marquee">
-                    <span>{activity.primaryText}</span>
-                    <span aria-hidden="true">{activity.primaryText}</span>
-                  </span>
-                ) : (
-                  <span className="profile-activity-title">{activity.primaryText}</span>
-                )}
-                {activityElapsedLabel ? (
-                  <span className="profile-activity-elapsed">
-                    <svg className="profile-activity-elapsed-icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M7.5 8C5 8 3 10 3 12.5S5 17 7.5 17c1.3 0 2.45-.55 3.25-1.42h2.5C14.05 16.45 15.2 17 16.5 17 19 17 21 15 21 12.5S19 8 16.5 8c-1.3 0-2.45.55-3.25 1.42h-2.5A4.48 4.48 0 0 0 7.5 8zm-1.75 3h1.5V9.5h1.5V11h1.5v1.5h-1.5V14h-1.5v-1.5h-1.5V11zm10 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zm2.5-1a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" />
-                    </svg>
-                    {activityElapsedLabel}
-                  </span>
-                ) : activity.detailText ? (
-                  shouldMarqueeDetail ? (
-                    <span className="profile-activity-detail is-marquee is-marquee-slow">
-                      <span>{activity.detailText}</span>
-                      <span aria-hidden="true">{activity.detailText}</span>
-                    </span>
-                  ) : (
-                    <span className="profile-activity-detail">{activity.detailText}</span>
-                  )
-                ) : null}
-              </span>
+            <div className="profile-activity-card" aria-live="polite">
+              <p className="profile-activity-card-label">{activity.typeLabel}</p>
+              <div className="profile-activity-card-body">
+                <img
+                  src={activity.imageUrl || '/playing-activity.gif'}
+                  alt=""
+                  className="profile-activity-card-img"
+                  aria-hidden="true"
+                />
+                <div className="profile-activity-card-meta">
+                  <p className="profile-activity-card-title" title={activity.title}>{activity.title}</p>
+                  {activity.detail ? (
+                    <p className="profile-activity-card-detail" title={activity.detail}>{activity.detail}</p>
+                  ) : null}
+                </div>
+              </div>
             </div>
           ) : null}
           {socialLinks.length > 0 ? (
@@ -347,11 +218,11 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
         </div>
       </div>
       {variant === 'enzo' ? (
-        <span className="profile-views-chip" title="Profile views" aria-label={resolvedViewCount != null ? `Profile views ${resolvedViewCount}` : 'Profile views unavailable'}>
+        <span className="profile-views-chip" title="Profile views" aria-label={`Profile views ${viewCount ?? 0}`}>
           <svg className="profile-views-eye" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5C6.4 5 2.1 8.5 1 12c1.1 3.5 5.4 7 11 7s9.9-3.5 11-7c-1.1-3.5-5.4-7-11-7zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" />
           </svg>
-          <span className="profile-views-count">{resolvedViewCount != null ? resolvedViewCount : '--'}</span>
+          <span className="profile-views-count">{viewCount ?? 0}</span>
         </span>
       ) : null}
 
