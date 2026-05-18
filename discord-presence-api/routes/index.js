@@ -162,7 +162,7 @@ function initializeRoutes(deps) {
         const normalizedSlug = slug.toLowerCase();
         let count;
 
-        // Try to use async version if available, fallback to sync
+        // Always use async version if available (our routes are async anyway)
         if (typeof getViewCountAsync === 'function') {
             count = await getViewCountAsync(normalizedSlug);
         } else {
@@ -188,7 +188,7 @@ function initializeRoutes(deps) {
         const normalizedSlug = slug.toLowerCase();
         let count;
 
-        // Try to use async version if available, fallback to sync
+        // Always use async version if available (our routes are async anyway)
         if (typeof incrementViewCountAsync === 'function') {
             count = await incrementViewCountAsync(normalizedSlug);
         } else {

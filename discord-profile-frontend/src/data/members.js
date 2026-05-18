@@ -377,6 +377,13 @@ const MEMBER_PREFERENCES = {
     musicStartSeconds: 0,
     showMusicDock: false,
     socialLinks: []
+  },
+  sachi: {
+    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
+    youtubeVideoId: '',
+    musicStartSeconds: 0,
+    showMusicDock: false,
+    socialLinks: []
   }
 }
 

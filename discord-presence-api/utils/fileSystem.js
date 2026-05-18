@@ -4,11 +4,11 @@ const path = require('path');
 const OPTOUT_PATH = path.join(__dirname, '..', 'optout.json');
 const VIEW_COUNTS_PATH = path.join(__dirname, '..', 'view-counts.json');
 
-// Check if running in Vercel environment with KV available
+// Check if running in Vercel environment
 const isVercel = process.env.VERCEL === '1' || process.env.VERCEL_ENV !== undefined;
 let kvClient = null;
 
-// Initialize Vercel KV if available
+// Initialize Vercel KV if credentials are available
 if (isVercel && process.env.KV_URL && process.env.KV_TOKEN) {
     try {
         const { VercelKV } = require('@vercel/kv');
@@ -16,9 +16,14 @@ if (isVercel && process.env.KV_URL && process.env.KV_TOKEN) {
             url: process.env.KV_URL,
             token: process.env.KV_TOKEN
         });
+        console.info('🔧 Vercel KV client initialized');
     } catch (err) {
-        console.warn('Failed to initialize Vercel KV, falling back to file storage:', err.message);
+        console.warn('❌ Failed to initialize Vercel KV:', err.message);
         kvClient = null;
+    }
+} else {
+    if (isVercel) {
+        console.debug('🔧 Vercel detected but KV credentials not found');
     }
 }
 
@@ -53,8 +58,13 @@ async function loadViewCountsFromKV() {
         throw new Error('KV client not initialized');
     }
 
-    const data = await kvClient.get('view-counts');
-    return data || {};
+    try {
+        const data = await kvClient.get('view-counts');
+        return data !== null ? data : {};
+    } catch (err) {
+        console.warn('❌ Error reading from KV:', err.message);
+        throw err;
+    }
 }
 
 async function saveViewCountsToKV(viewCounts) {
@@ -62,65 +72,95 @@ async function saveViewCountsToKV(viewCounts) {
         throw new Error('KV client not initialized');
     }
 
-    await kvClient.set('view-counts', viewCounts);
-}
-
-function loadViewCounts() {
-    // Use KV if available, otherwise fall back to file system
-    if (isVercel && kvClient) {
-        try {
-            // Note: This is synchronous for compatibility, but in production
-            // you might want to refactor to use async/await throughout
-            // For now, we'll fall back to file system for synchronous operation
-            // A better approach would be to convert all calls to async
-            return loadViewCountsFromFile();
-        } catch (err) {
-            console.warn('KV read failed, falling back to file system:', err.message);
-            return loadViewCountsFromFile();
-        }
+    try {
+        await kvClient.set('view-counts', viewCounts);
+    } catch (err) {
+        console.warn('❌ Error writing to KV:', err.message);
+        throw err;
     }
-
-    return loadViewCountsFromFile();
 }
 
 function loadViewCountsFromFile() {
     ensureViewCountsFile();
 
     try {
-        const parsed = JSON.parse(fs.readFileSync(VIEW_COUNTS_PATH, 'utf8'));
-
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-            return {};
-        }
-
-        return parsed;
+        const data = fs.readFileSync(VIEW_COUNTS_PATH, 'utf8');
+        const parsed = JSON.parse(data);
+        return typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     } catch (e) {
+        // If file is corrupt or missing, return empty object and recreate
+        try {
+            fs.writeFileSync(VIEW_COUNTS_PATH, '{}');
+        } catch (writeErr) {
+            console.warn('❌ Could not recreate view-counts file:', writeErr.message);
+        }
         return {};
     }
 }
 
-function saveViewCounts(viewCounts) {
-    // Use KV if available, otherwise fall back to file system
+function saveViewCountsToFile(viewCounts) {
+    ensureViewCountsFile();
+    try {
+        fs.writeFileSync(VIEW_COUNTS_PATH, JSON.stringify(viewCounts, null, 2));
+    } catch (err) {
+        console.warn('❌ Error writing view-counts file:', err.message);
+    }
+}
+
+// Main functions - for development/testing, use file storage
+function getViewCount(slug) {
+    return loadViewCountsFromFile()[slug] || 0;
+}
+
+function incrementViewCount(slug) {
+    const viewCounts = loadViewCountsFromFile();
+    const currentCount = Number(viewCounts[slug] || 0);
+    const nextCount = (Number.isFinite(currentCount) && currentCount >= 0 ? currentCount : 0) + 1;
+    viewCounts[slug] = nextCount;
+    saveViewCountsToFile(viewCounts);
+    return nextCount;
+}
+
+// Async versions for use in async route handlers - THESE ARE THE ONES THAT WILL USE KV IN PRODUCTION
+async function getViewCountAsync(slug) {
+    // Prefer KV if available
     if (isVercel && kvClient) {
         try {
-            // Note: Same sync/async issue as above
-            saveViewCountsToFile(viewCounts);
-            return;
+            const count = await getViewCountFromKV(slug);
+            console.debug(`🔓 getViewCountAsync: KV returned ${count} for ${slug}`);
+            return count;
         } catch (err) {
-            console.warn('KV write failed, falling back to file system:', err.message);
-            saveViewCountsToFile(viewCounts);
-            return;
+            console.warn('⚠️ KV read failed, falling back to file storage:', err.message);
+            // Fall through to file storage
         }
     }
 
-    saveViewCountsToFile(viewCounts);
+    // File storage fallback
+    const count = getViewCount(slug);
+    console.debug(`💾 getViewCountAsync: File storage returned ${count} for ${slug}`);
+    return count;
 }
 
-function saveViewCountsToFile(viewCounts) {
-    ensureViewCountsFile();
-    fs.writeFileSync(VIEW_COUNTS_PATH, JSON.stringify(viewCounts, null, 2));
+async function incrementViewCountAsync(slug) {
+    // Prefer KV if available
+    if (isVercel && kvClient) {
+        try {
+            const count = await incrementViewCountFromKV(slug);
+            console.debug(`🔓 incrementViewCountAsync: KV returned ${count} for ${slug}`);
+            return count;
+        } catch (err) {
+            console.warn('⚠️ KV write failed, falling back to file storage:', err.message);
+            // Fall through to file storage
+        }
+    }
+
+    // File storage fallback
+    const count = incrementViewCount(slug);
+    console.debug(`💾 incrementViewCountAsync: File storage returned ${count} for ${slug}`);
+    return count;
 }
 
+// Internal async KV implementations
 async function getViewCountFromKV(slug) {
     if (!kvClient) {
         throw new Error('KV client not initialized');
@@ -144,63 +184,16 @@ async function incrementViewCountFromKV(slug) {
     return nextCount;
 }
 
-function getViewCount(slug) {
-    // Use async version if KV is available and we can handle promises
-    // For backward compatibility with existing sync code, we'll use file system
-    // in sync contexts, but note this means KV won't be used in current implementation
-    // A proper fix would be to convert the API routes to async
-
-    if (isVercel && kvClient) {
-        // Since we're in a sync context but want to use KV,
-        // we'll fall back to file system for now but log that KV is available
-        // In a production fix, you'd convert the route handlers to async
-        console.info('Vercel KV is available but using file system for sync compatibility. Consider upgrading to async API routes.');
-    }
-
-    return loadViewCounts()[slug] || 0;
-}
-
-function incrementViewCount(slug) {
-    // For the same reason as above, we'll use file system in sync context
-    // but note that for true Vercel persistence, KV should be used with async routes
-
-    if (isVercel && kvClient) {
-        console.info('Vercel KV is available but using file system for sync compatibility. Consider upgrading to async API routes.');
-    }
-
-    const viewCounts = loadViewCounts();
-    const currentCount = Number(viewCounts[slug] || 0);
-    const nextCount = (Number.isFinite(currentCount) && currentCount >= 0 ? currentCount : 0) + 1;
-    viewCounts[slug] = nextCount;
-    saveViewCounts(viewCounts);
-    return nextCount;
-}
-
-// Async versions for future use when converting routes to async
-async function getViewCountAsync(slug) {
-    if (isVercel && kvClient) {
-        return await getViewCountFromKV(slug);
-    }
-    return getViewCount(slug); // fallback to sync version
-}
-
-async function incrementViewCountAsync(slug) {
-    if (isVercel && kvClient) {
-        return await incrementViewCountFromKV(slug);
-    }
-    return incrementViewCount(slug); // fallback to sync version
-}
-
 module.exports = {
     loadOptOutList,
     saveOptOutList,
     ensureOptOutFile,
     ensureViewCountsFile,
-    loadViewCounts,
-    saveViewCounts,
+    loadViewCounts: loadViewCountsFromFile,
+    saveViewCounts: saveViewCountsToFile,
     getViewCount,
     incrementViewCount,
-    // Async versions for future route updates
+    // Async versions for route handlers (THESE ARE WHAT GET CALLED IN PRODUCTION)
     getViewCountAsync,
     incrementViewCountAsync
 };
