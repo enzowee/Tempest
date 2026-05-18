@@ -54,12 +54,11 @@ const DEFAULT_MEMBER_PREFERENCES = {
 
 const MEMBER_PREFERENCES = {
   enzo: {
-    backgroundGifUrl: 'https://i.gifer.com/5IUl.gif',
-    youtubeVideoId: 'rvaX-3xBEtI',
-    musicStartSeconds: 5,
+    backgroundGifUrl: 'https://i.gifer.com/5IUl.gif', // https://i.gifer.com/5IUl.gif
+    youtubeVideoId: 'g4LXF5Lq2BA',
+    musicStartSeconds: 19,
     showMusicDock: true,
     socialLinks: [
-      { label: 'YouTube', href: 'https://www.youtube.com/@prcvltmpst', icon: 'youtube' },
       { label: 'TikTok', href: 'https://www.tiktok.com/@1shanglyf', icon: 'tiktok' },
       { label: 'Github', href: 'https://github.com/enzowee', icon: 'github' }
     ]
@@ -286,7 +285,7 @@ const MEMBER_PREFERENCES = {
     ]
   },
   jaja: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
+    backgroundGifUrl: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ25jZ2lxbjMzdHkwZG5yMzRsNmdlenRiaWVjanZxY2w5cnVjaXAyYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/863xJ7takpMLP9Ojof/giphy.gif',
     youtubeVideoId: 'iAsg3H6fO6w',
     musicStartSeconds: 105,
     showMusicDock: false,
@@ -324,8 +323,8 @@ const MEMBER_PREFERENCES = {
     socialLinks: []
   },
   fuzzy: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
+    backgroundGifUrl: 'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3IwY3Q2b2UxdW5hbXE2dHBmdnloNDlseTNvdGdvcHZ5dnhpMDJ3YiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/OitWbK4cdUaQtCDfLC/giphy.gif',
+    youtubeVideoId: 'ZIjSBS5GcIY',
     musicStartSeconds: 0,
     showMusicDock: false,
     socialLinks: []
@@ -338,11 +337,14 @@ const MEMBER_PREFERENCES = {
     socialLinks: []
   },
   symbian: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    backgroundGifUrl: 'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2xrbnk3Znc5eDV5aTNrYXZsdGt3dnlwcTVqNDZwdmwxYXl0MTBuMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/oXOpcFYp0UVlTMQkOq/giphy.gif',
+    youtubeVideoId: 'M6ZZKNPrSPw',
+    musicStartSeconds: 62,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+      { label: 'YouTube', href: 'https://www.youtube.com/@symbianswish', icon: 'youtube'},
+        { label: 'Kickstarter', href: 'https://kick.com/symbian-frag', icon: 'kick' }
+    ]
   },
   tosh: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,

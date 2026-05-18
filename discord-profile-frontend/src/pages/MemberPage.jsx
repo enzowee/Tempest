@@ -99,7 +99,6 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
   const [pagePreferences, setPagePreferences] = useState(null)
   const [preferenceNotice, setPreferenceNotice] = useState('')
   const [viewCount, setViewCount] = useState(0)
-  const [countedView, setCountedView] = useState(false)
   const playerRef = useRef(null)
 
   const safelyControlMemberPlayer = (action) => {
@@ -180,8 +179,6 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
   }, [memberSlug, basePreferences])
 
   useEffect(() => {
-    setCountedView(false)
-
     if (!memberSlug) {
       setViewCount(0)
       return
@@ -189,72 +186,57 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
 
     let cancelled = false
 
-    fetch(`${apiUrl}/views/${memberSlug}`)
-      .then((response) => {
+    const loadAndCountView = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/views/${memberSlug}`, {
+          cache: 'no-store'
+        })
+
         if (!response.ok) {
           throw new Error('Failed to fetch view count')
         }
 
-        return response.json()
-      })
-      .then((data) => {
-        if (cancelled) {
-          return
-        }
+        const data = await response.json()
 
-        const nextCount = Number(data?.count)
-        setViewCount(Number.isFinite(nextCount) ? nextCount : 0)
-      })
-      .catch(() => {
+        if (!cancelled) {
+          const currentCount = Number(data?.count)
+          setViewCount(Number.isFinite(currentCount) ? currentCount : 0)
+        }
+      } catch {
         if (!cancelled) {
           setViewCount(0)
         }
-      })
+      }
+
+      try {
+        const response = await fetch(`${apiUrl}/views/${memberSlug}/increment`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+
+        if (!response.ok) {
+          throw new Error('Failed to increment view count')
+        }
+
+        const data = await response.json()
+
+        if (!cancelled) {
+          const nextCount = Number(data?.count)
+          setViewCount((previous) => (Number.isFinite(nextCount) ? nextCount : previous))
+        }
+      } catch {
+        // Keep the fetched count if the increment request fails.
+      }
+    }
+
+    loadAndCountView()
 
     return () => {
       cancelled = true
     }
   }, [memberSlug, apiUrl])
-
-  useEffect(() => {
-    if (!entered || countedView || !memberSlug) {
-      return
-    }
-
-    let cancelled = false
-
-    fetch(`${apiUrl}/views/${memberSlug}/increment`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to increment view count')
-        }
-
-        return response.json()
-      })
-      .then((data) => {
-        if (cancelled) {
-          return
-        }
-
-        const nextCount = Number(data?.count)
-        setViewCount((previous) => (Number.isFinite(nextCount) ? nextCount : previous))
-        setCountedView(true)
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setCountedView(true)
-        }
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [entered, countedView, memberSlug, apiUrl])
 
   useEffect(() => {
     setEntered(false)

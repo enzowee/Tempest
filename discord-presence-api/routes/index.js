@@ -149,7 +149,7 @@ function initializeRoutes(deps) {
         }
     });
 
-    router.get('/views/:slug', (req, res) => {
+    router.get('/views/:slug', async (req, res) => {
         const { slug } = req.params;
 
         if (!isValidViewSlug(slug)) {
@@ -160,7 +160,14 @@ function initializeRoutes(deps) {
         }
 
         const normalizedSlug = slug.toLowerCase();
-        const count = getViewCount(normalizedSlug);
+        let count;
+
+        // Try to use async version if available, fallback to sync
+        if (typeof getViewCountAsync === 'function') {
+            count = await getViewCountAsync(normalizedSlug);
+        } else {
+            count = getViewCount(normalizedSlug);
+        }
 
         return res.json({
             slug: normalizedSlug,
@@ -168,7 +175,7 @@ function initializeRoutes(deps) {
         });
     });
 
-    router.post('/views/:slug/increment', (req, res) => {
+    router.post('/views/:slug/increment', async (req, res) => {
         const { slug } = req.params;
 
         if (!isValidViewSlug(slug)) {
@@ -179,7 +186,14 @@ function initializeRoutes(deps) {
         }
 
         const normalizedSlug = slug.toLowerCase();
-        const count = incrementViewCount(normalizedSlug);
+        let count;
+
+        // Try to use async version if available, fallback to sync
+        if (typeof incrementViewCountAsync === 'function') {
+            count = await incrementViewCountAsync(normalizedSlug);
+        } else {
+            count = incrementViewCount(normalizedSlug);
+        }
 
         return res.json({
             slug: normalizedSlug,

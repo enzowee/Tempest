@@ -12,3 +12,6 @@ package-lock.json
 
 # optout.json
 optout.json
+
+# view-counts.json (persistent data, not tracked)
+view-counts.json

@@ -1,0 +1,21 @@
+{
+  "functions": {
+    "api/index.js": {
+      "runtime": "nodejs20.x"
+    }
+  },
+  "env": {
+    "DISCORD_BOT_TOKEN": "@discord-bot-token",
+    "GUILD_ID": "@guild-id",
+    "CLIENT_ID": "@client-id",
+    "PORT": "3000",
+    "KV_URL": "@kv-url",
+    "KV_TOKEN": "@kv-token"
+  },
+  "crons": [
+    {
+      "path": "/api/health",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

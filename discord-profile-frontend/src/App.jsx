@@ -11,7 +11,7 @@ import './styles/scroll-fix.css'
 
 const DEFAULT_USER_ID = '462342010330677258'
 const VIDEO_BACKGROUND = '/background.mp4'
-const DISPLAY_SONG_VIDEO_ID = 'kiSF-ix8tXA'
+const DISPLAY_SONG_VIDEO_ID = 'U4mADkt6o-M'
 const DISPLAY_SONG_START_SECONDS = 0
 const DISPLAY_SONG_VOLUME = 50
 const DISPLAY_SONG_PAUSED_STORAGE_KEY = 'global-display-song-paused'
