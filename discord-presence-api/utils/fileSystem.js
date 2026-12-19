@@ -4,28 +4,9 @@ const path = require('path');
 const OPTOUT_PATH = path.join(__dirname, '..', 'optout.json');
 const VIEW_COUNTS_PATH = path.join(__dirname, '..', 'view-counts.json');
 
-// Check if running in Vercel environment
-const isVercel = process.env.VERCEL === '1' || process.env.VERCEL_ENV !== undefined;
-let kvClient = null;
-
-// Initialize Vercel KV if credentials are available
-if (isVercel && process.env.KV_URL && process.env.KV_TOKEN) {
-    try {
-        const { VercelKV } = require('@vercel/kv');
-        kvClient = new VercelKV({
-            url: process.env.KV_URL,
-            token: process.env.KV_TOKEN
-        });
-        console.info('🔧 Vercel KV client initialized');
-    } catch (err) {
-        console.warn('❌ Failed to initialize Vercel KV:', err.message);
-        kvClient = null;
-    }
-} else {
-    if (isVercel) {
-        console.debug('🔧 Vercel detected but KV credentials not found');
-    }
-}
+const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const kvClient = url && token ? require('@vercel/kv').createClient({ url, token }) : null;
 
 function ensureOptOutFile() {
     if (!fs.existsSync(OPTOUT_PATH)) {
@@ -53,32 +34,6 @@ function ensureViewCountsFile() {
     }
 }
 
-async function loadViewCountsFromKV() {
-    if (!kvClient) {
-        throw new Error('KV client not initialized');
-    }
-
-    try {
-        const data = await kvClient.get('view-counts');
-        return data !== null ? data : {};
-    } catch (err) {
-        console.warn('❌ Error reading from KV:', err.message);
-        throw err;
-    }
-}
-
-async function saveViewCountsToKV(viewCounts) {
-    if (!kvClient) {
-        throw new Error('KV client not initialized');
-    }
-
-    try {
-        await kvClient.set('view-counts', viewCounts);
-    } catch (err) {
-        console.warn('❌ Error writing to KV:', err.message);
-        throw err;
-    }
-}
 
 function loadViewCountsFromFile() {
     ensureViewCountsFile();
@@ -121,67 +76,17 @@ function incrementViewCount(slug) {
     return nextCount;
 }
 
-// Async versions for use in async route handlers - THESE ARE THE ONES THAT WILL USE KV IN PRODUCTION
-async function getViewCountAsync(slug) {
-    // Prefer KV if available
-    if (isVercel && kvClient) {
-        try {
-            const count = await getViewCountFromKV(slug);
-            console.debug(`🔓 getViewCountAsync: KV returned ${count} for ${slug}`);
-            return count;
-        } catch (err) {
-            console.warn('⚠️ KV read failed, falling back to file storage:', err.message);
-            // Fall through to file storage
-        }
-    }
+// Keep the hash separate from the legacy JSON string at "view-counts".
+const VIEW_HASH = 'profile-views:v2';
 
-    // File storage fallback
-    const count = getViewCount(slug);
-    console.debug(`💾 getViewCountAsync: File storage returned ${count} for ${slug}`);
-    return count;
+async function getViewCountAsync(slug) {
+    if (!kvClient) return getViewCount(slug);
+    return Number(await kvClient.hget(VIEW_HASH, slug) ?? 0);
 }
 
 async function incrementViewCountAsync(slug) {
-    // Prefer KV if available
-    if (isVercel && kvClient) {
-        try {
-            const count = await incrementViewCountFromKV(slug);
-            console.debug(`🔓 incrementViewCountAsync: KV returned ${count} for ${slug}`);
-            return count;
-        } catch (err) {
-            console.warn('⚠️ KV write failed, falling back to file storage:', err.message);
-            // Fall through to file storage
-        }
-    }
-
-    // File storage fallback
-    const count = incrementViewCount(slug);
-    console.debug(`💾 incrementViewCountAsync: File storage returned ${count} for ${slug}`);
-    return count;
-}
-
-// Internal async KV implementations
-async function getViewCountFromKV(slug) {
-    if (!kvClient) {
-        throw new Error('KV client not initialized');
-    }
-
-    const viewCounts = await loadViewCountsFromKV();
-    const count = Number(viewCounts[slug] || 0);
-    return Number.isFinite(count) && count >= 0 ? count : 0;
-}
-
-async function incrementViewCountFromKV(slug) {
-    if (!kvClient) {
-        throw new Error('KV client not initialized');
-    }
-
-    const viewCounts = await loadViewCountsFromKV();
-    const currentCount = Number(viewCounts[slug] || 0);
-    const nextCount = (Number.isFinite(currentCount) && currentCount >= 0 ? currentCount : 0) + 1;
-    viewCounts[slug] = nextCount;
-    await saveViewCountsToKV(viewCounts);
-    return nextCount;
+    if (!kvClient) return incrementViewCount(slug);
+    return kvClient.hincrby(VIEW_HASH, slug, 1);
 }
 
 module.exports = {

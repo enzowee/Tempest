@@ -11,6 +11,8 @@ function initializeRoutes(deps) {
         formatUserData,
         getViewCount,
         incrementViewCount,
+        getViewCountAsync,
+        incrementViewCountAsync,
         userDataCache,
         CACHE_TTL
     } = deps;

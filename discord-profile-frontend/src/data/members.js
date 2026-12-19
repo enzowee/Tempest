@@ -267,11 +267,14 @@ const MEMBER_PREFERENCES = {
     ]
   },
   daniel: {
-    backgroundGifUrl: DEFAULT_BACKGROUND_GIF,
-    youtubeVideoId: '',
-    musicStartSeconds: 0,
+    backgroundGifUrl: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExaDZvbWU2dTJwc20wOGc4MmZnOXNhcWE3bzA0Nmc5emZyYTJyN3VkYiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/6zWgELYmm11CM0ZKCM/giphy.gif',
+    youtubeVideoId: '2mYCT7n95_4',
+    musicStartSeconds: 73,
     showMusicDock: false,
-    socialLinks: []
+    socialLinks: [
+      { label: 'Instagram', href: 'https://www.instagram.com/dadadadandelion/', icon: 'instagram' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@danietmpst', icon: 'tiktok' }
+    ]
   },
   haru: {
     backgroundGifUrl: DEFAULT_BACKGROUND_GIF,

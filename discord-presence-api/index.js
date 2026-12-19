@@ -1,8 +1,9 @@
+require('dotenv').config();
+
 const { setupDiscordHandlers } = require('./discord');
 const { initializeWebSocketServer } = require('./websocket');
-const { isOptedOut, optOutUser, optInUser, deepEqual, corsOriginCheck, getMember, formatUserData, getViewCount, incrementViewCount } = require('./utils');
+const { isOptedOut, optOutUser, optInUser, deepEqual, corsOriginCheck, getMember, formatUserData, getViewCount, incrementViewCount, getViewCountAsync, incrementViewCountAsync } = require('./utils');
 
-require('dotenv').config();
 const express = require('express');
 const compression = require('compression');
 const cors = require('cors');
@@ -78,6 +79,8 @@ const routesDeps = {
     formatUserData,
     getViewCount,
     incrementViewCount,
+    getViewCountAsync,
+    incrementViewCountAsync,
     userDataCache,
     CACHE_TTL
 };
