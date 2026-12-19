@@ -50,6 +50,17 @@ const loadYouTubeApi = () => {
 
 function App() {
   const [socket, setSocket] = useState(null)
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotion = () => setReducedMotion(media.matches)
+    syncMotion()
+    media.addEventListener('change', syncMotion)
+    return () => media.removeEventListener('change', syncMotion)
+  }, [])
   const [userData, setUserData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -372,15 +383,17 @@ function App() {
 
   return (
     <div className="app">
-      <video className={`background-video ${isImmersivePath ? 'hidden' : ''}`} autoPlay muted loop playsInline preload="auto" aria-hidden="true">
-        <source src={VIDEO_BACKGROUND} type="video/mp4" />
-      </video>
+      {!reducedMotion && !isImmersivePath && (
+        <video className="background-video" autoPlay muted loop playsInline preload="auto" aria-hidden="true">
+          <source src={VIDEO_BACKGROUND} type="video/mp4" />
+        </video>
+      )}
       <div className={`background-overlay ${isImmersivePath ? 'hidden' : ''}`} aria-hidden="true" />
 
       {!isImmersivePath && <TopNav currentPath={normalizedPath} onNavigate={navigate} />}
 
       {shouldShowMemberDetailPage ? (
-        <MemberPage key={normalizedPath} {...pageProps} member={memberForDetailPage} />
+        <MemberPage key={normalizedPath} {...pageProps} member={memberForDetailPage} reducedMotion={reducedMotion} />
       ) : lowerPath.startsWith('/gallery') ? (
         <GalleryPage {...pageProps} />
       ) : normalizedPath === '/' ? (

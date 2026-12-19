@@ -61,7 +61,7 @@ const toReadableCustomStatus = (data) => {
   return combined
 }
 
-function Profile({ data, onClick, variant = 'default', subtitle = '', socialLinks = [], viewCount = null }) {
+function Profile({ data, onClick, variant = 'default', subtitle = '', socialLinks = [], viewCount = null, viewsUnavailable = false }) {
   if (!data) {
     return <div className="profile-empty">No user data</div>
   }
@@ -218,11 +218,12 @@ function Profile({ data, onClick, variant = 'default', subtitle = '', socialLink
         </div>
       </div>
       {variant === 'enzo' ? (
-        <span className="profile-views-chip" title="Profile views" aria-label={`Profile views ${viewCount ?? 0}`}>
+        <span className="profile-views-chip" role="status" aria-atomic="true">
+          <span className="sr-only">{viewCount === null && !viewsUnavailable ? 'Loading profile views' : 'Profile views '}</span>
           <svg className="profile-views-eye" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5C6.4 5 2.1 8.5 1 12c1.1 3.5 5.4 7 11 7s9.9-3.5 11-7c-1.1-3.5-5.4-7-11-7zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" />
           </svg>
-          <span className="profile-views-count">{viewCount ?? 0}</span>
+          <span className="profile-views-count">{viewCount ?? (viewsUnavailable ? 'Unavailable' : '…')}</span>
         </span>
       ) : null}
 

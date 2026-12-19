@@ -89,7 +89,7 @@ const extractYouTubeVideoId = (input = '') => {
   return value
 }
 
-function MemberPage({ loading, error, userData, member, currentPath, onNavigate, socket }) {
+function MemberPage({ userData, member, currentPath, onNavigate, socket, reducedMotion }) {
   const [entered, setEntered] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [volume, setVolume] = useState(50)
@@ -98,7 +98,9 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
   const [memberError, setMemberError] = useState(null)
   const [pagePreferences, setPagePreferences] = useState(null)
   const [preferenceNotice, setPreferenceNotice] = useState('')
-  const [viewCount, setViewCount] = useState(0)
+  const [viewCount, setViewCount] = useState(null)
+  const [viewsUnavailable, setViewsUnavailable] = useState(false)
+  const visitStarted = useRef(false)
   const playerRef = useRef(null)
 
   const safelyControlMemberPlayer = (action) => {
@@ -178,15 +180,38 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
     }
   }, [memberSlug, basePreferences])
 
+  const enterProfile = async () => {
+    setEntered(true)
+    // Each profile route mounts a fresh MemberPage. Reopening the gate or
+    // reconnecting the socket must not record this same visit twice.
+    if (!memberSlug || visitStarted.current) return
+    visitStarted.current = true
+    try {
+      const response = await fetch(`${apiUrl}/views/${memberSlug}/increment`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(15000)
+      })
+      if (!response.ok) throw new Error('Visit failed')
+      const { slug, count } = await response.json()
+      if (slug !== memberSlug || !Number.isSafeInteger(count) || count < 0) {
+        throw new Error('Invalid view count')
+      }
+      setViewCount(previous => Math.max(previous ?? 0, count))
+    } catch {
+      // Never retry a write with an uncertain outcome. A live snapshot can recover it.
+      setViewsUnavailable(true)
+    }
+  }
+
   useEffect(() => {
-    if (!memberSlug) return
+    if (!entered || !memberSlug || !socket) return
 
     let active = true
     const endpoint = `${apiUrl}/views/${memberSlug}`
     const update = (data) => {
-      if (active && data?.slug === memberSlug && Number.isSafeInteger(data.count)) {
+      if (active && data?.slug === memberSlug && Number.isSafeInteger(data.count) && data.count >= 0) {
         // A delayed snapshot or POST response can arrive after a newer event.
-        setViewCount(previous => Math.max(previous, data.count))
+        setViewCount(previous => Math.max(previous ?? 0, data.count))
       }
     }
 
@@ -215,30 +240,7 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
       socket?.off('viewCount', update)
       if (socket?.connected) socket.emit('unwatchViews', memberSlug)
     }
-  }, [memberSlug, apiUrl, socket])
-
-  useEffect(() => {
-    if (!memberSlug) return
-    let active = true
-
-    // Let React Strict Mode clean up its first effect before sending the POST.
-    queueMicrotask(async () => {
-      if (!active) return
-      const endpoint = `${apiUrl}/views/${memberSlug}`
-      try {
-        const response = await fetch(`${endpoint}/increment`, { method: 'POST' })
-        if (!response.ok) throw new Error(`Visit failed (${response.status})`)
-        const { count } = await response.json()
-        if (active && Number.isSafeInteger(count)) {
-          setViewCount(previous => Math.max(previous, count))
-        }
-      } catch (error) {
-        console.warn('Could not record profile visit', error)
-      }
-    })
-
-    return () => { active = false }
-  }, [memberSlug, apiUrl])
+  }, [entered, memberSlug, apiUrl, socket])
 
   useEffect(() => {
     setEntered(false)
@@ -288,7 +290,7 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
       return undefined
     }
 
-    socket.emit('subscribe', {
+    const subscribe = () => socket.emit('subscribe', {
       userId: member.userId,
       updateTypes: ['all']
     })
@@ -301,8 +303,11 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
     }
 
     socket.on('userUpdate', onMemberUpdate)
+    socket.on('connect', subscribe)
+    if (socket.connected) subscribe()
 
     return () => {
+      socket.off('connect', subscribe)
       socket.off('userUpdate', onMemberUpdate)
     }
   }, [socket, member?.userId])
@@ -500,19 +505,11 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
     )
   }
 
-  if (error) {
-    return (
-      <main className="page-shell">
-        <div className="error">{error}</div>
-      </main>
-    )
-  }
-
   if (!entered) {
     return (
       <main className="page-shell enzo-entry-shell">
         <div className="enzo-entry-blur" aria-hidden="true" />
-        <button type="button" className="member-entry-gate enzo-entry-gate" onClick={() => setEntered(true)}>
+        <button type="button" className="member-entry-gate enzo-entry-gate" onClick={enterProfile}>
           <span className="member-entry-kicker">click to enter...</span>
         </button>
       </main>
@@ -523,7 +520,7 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
     <>
       <div
         className="enzo-page-background"
-        style={{ backgroundImage: `url('${activePreferences.backgroundGifUrl}')` }}
+        style={reducedMotion ? { background: '#0b171b' } : { backgroundImage: `url('${activePreferences.backgroundGifUrl}')` }}
         aria-hidden="true"
       />
       <div className="enzo-page-overlay" aria-hidden="true" />
@@ -578,6 +575,7 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
           variant="enzo"
           socialLinks={activePreferences.socialLinks}
           viewCount={viewCount}
+          viewsUnavailable={viewsUnavailable && viewCount === null}
         />
         {memberLoading ? <p className="member-inline-note">Loading live member data...</p> : null}
         {memberError ? <p className="member-inline-note">Live data unavailable for this member right now.</p> : null}

@@ -381,6 +381,7 @@
 .profile-card-enzo .profile-social-links {
   margin-top: 24px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -388,9 +389,16 @@
 }
 
 .profile-card-enzo .profile-social-links .enzo-social-link {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   border-radius: 9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-card {
+    animation: none;
+  }
 }
 
 .profile-card-enzo .profile-social-links .enzo-social-link svg {
