@@ -179,63 +179,65 @@ function MemberPage({ loading, error, userData, member, currentPath, onNavigate,
   }, [memberSlug, basePreferences])
 
   useEffect(() => {
-    if (!memberSlug) {
-      setViewCount(0)
-      return
-    }
+    if (!memberSlug) return
 
-    let cancelled = false
-
-    const loadAndCountView = async () => {
-      try {
-        const response = await fetch(`${apiUrl}/views/${memberSlug}`, {
-          cache: 'no-store'
-        })
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch view count')
-        }
-
-        const data = await response.json()
-
-        if (!cancelled) {
-          const currentCount = Number(data?.count)
-          setViewCount(Number.isFinite(currentCount) ? currentCount : 0)
-        }
-      } catch {
-        if (!cancelled) {
-          setViewCount(0)
-        }
-      }
-
-      try {
-        const response = await fetch(`${apiUrl}/views/${memberSlug}/increment`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-
-        if (!response.ok) {
-          throw new Error('Failed to increment view count')
-        }
-
-        const data = await response.json()
-
-        if (!cancelled) {
-          const nextCount = Number(data?.count)
-          setViewCount((previous) => (Number.isFinite(nextCount) ? nextCount : previous))
-        }
-      } catch {
-        // Keep the fetched count if the increment request fails.
+    let active = true
+    const endpoint = `${apiUrl}/views/${memberSlug}`
+    const update = (data) => {
+      if (active && data?.slug === memberSlug && Number.isSafeInteger(data.count)) {
+        // A delayed snapshot or POST response can arrive after a newer event.
+        setViewCount(previous => Math.max(previous, data.count))
       }
     }
 
-    loadAndCountView()
+    const refresh = async () => {
+      if (!active) return
+      try {
+        const response = await fetch(endpoint, { cache: 'no-store' })
+        if (response.ok) update(await response.json())
+      } catch (error) {
+        console.warn('Could not refresh profile views', error)
+      }
+    }
+
+    const watch = () => {
+      // Read after joining so visits during connection setup are included.
+      socket.emit('watchViews', memberSlug, refresh)
+    }
+
+    socket?.on('viewCount', update)
+    socket?.on('connect', watch)
+    if (socket?.connected) watch()
 
     return () => {
-      cancelled = true
+      active = false
+      socket?.off('connect', watch)
+      socket?.off('viewCount', update)
+      if (socket?.connected) socket.emit('unwatchViews', memberSlug)
     }
+  }, [memberSlug, apiUrl, socket])
+
+  useEffect(() => {
+    if (!memberSlug) return
+    let active = true
+
+    // Let React Strict Mode clean up its first effect before sending the POST.
+    queueMicrotask(async () => {
+      if (!active) return
+      const endpoint = `${apiUrl}/views/${memberSlug}`
+      try {
+        const response = await fetch(`${endpoint}/increment`, { method: 'POST' })
+        if (!response.ok) throw new Error(`Visit failed (${response.status})`)
+        const { count } = await response.json()
+        if (active && Number.isSafeInteger(count)) {
+          setViewCount(previous => Math.max(previous, count))
+        }
+      } catch (error) {
+        console.warn('Could not record profile visit', error)
+      }
+    })
+
+    return () => { active = false }
   }, [memberSlug, apiUrl])
 
   useEffect(() => {

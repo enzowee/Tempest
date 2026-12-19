@@ -1,4 +1,5 @@
 const express = require('express');
+const { getWebSocketServer } = require('../websocket');
 const rateLimit = require('express-rate-limit');
 const router = express.Router();
 
@@ -197,10 +198,9 @@ function initializeRoutes(deps) {
             count = incrementViewCount(normalizedSlug);
         }
 
-        return res.json({
-            slug: normalizedSlug,
-            count
-        });
+        const update = { slug: normalizedSlug, count };
+        getWebSocketServer().to(`views:${normalizedSlug}`).emit('viewCount', update);
+        return res.json(update);
     });
 
     router.get('/health', (() => {

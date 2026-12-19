@@ -105,13 +105,12 @@ function App() {
   const currentUserId = import.meta.env.VITE_MONITORED_USER_ID || DEFAULT_USER_ID
 
   useEffect(() => {
-    // Initialize Socket.io connection
-    const wsUrl = import.meta.env.VITE_WS_URL || 'http://localhost:3000'
+    // The API that records visits also broadcasts them on the same server.
+    const wsUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
     const newSocket = io(wsUrl, {
       reconnection: true,
       reconnectionDelay: 1000,
-      reconnectionDelayMax: 5000,
-      reconnectionAttempts: 5
+      reconnectionDelayMax: 10000
     })
 
     newSocket.on('connect', () => {

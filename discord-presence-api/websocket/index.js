@@ -219,6 +219,20 @@ const initializeWebSocketServer = (server, dependencies) => {
     };
 
     io.on('connection', (socket) => {
+        socket.on('watchViews', (slug, ready) => {
+            if (typeof slug !== 'string' || !/^[a-z0-9-]{1,64}$/.test(slug)) return;
+            if (socket.data.viewSlug) socket.leave(`views:${socket.data.viewSlug}`);
+            socket.data.viewSlug = slug;
+            socket.join(`views:${slug}`);
+            if (typeof ready === 'function') ready();
+        });
+
+        socket.on('unwatchViews', (slug) => {
+            if (!slug || socket.data.viewSlug !== slug) return;
+            socket.leave(`views:${slug}`);
+            delete socket.data.viewSlug;
+        });
+
         const handlers = createConnectionHandler({
             isOptedOut,
             getGuild,
