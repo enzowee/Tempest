@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm --prefix discord-profile-frontend ci",
+  "buildCommand": "npm --prefix discord-profile-frontend run build",
+  "outputDirectory": "discord-profile-frontend/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
