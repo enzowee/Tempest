@@ -41,8 +41,7 @@ export const MEMBERS = [
   { name: 'Cardo', title: 'Brother', role: 'grid', userId: '755835906249981983' }
 ]
 
-const DEFAULT_BACKGROUND_GIF =
-  'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGliMDh0MXV6a3NubjVuZDJ6aHVqd3E4aXZ5bXBmcnlkMHcycnpvbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/K9LACVFaofvWcReQFW/giphy.gif'
+export const DEFAULT_BACKGROUND_GIF = '/default-background.gif'
 
 const DEFAULT_MEMBER_PREFERENCES = {
   backgroundGifUrl: DEFAULT_BACKGROUND_GIF,

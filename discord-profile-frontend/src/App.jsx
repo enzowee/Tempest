@@ -5,7 +5,7 @@ import HomePage from './pages/HomePage'
 import MembersPage from './pages/MembersPage'
 import MemberPage from './pages/MemberPage'
 import GalleryPage from './pages/GalleryPage'
-import { findMemberBySlug, toMemberSlug } from './data/members'
+import { DEFAULT_BACKGROUND_GIF, findMemberBySlug, toMemberSlug } from './data/members'
 import './App.css'
 import './styles/scroll-fix.css'
 
@@ -383,7 +383,8 @@ function App() {
 
   return (
     <div className="app">
-      {!reducedMotion && !isImmersivePath && (
+      {isHomePath && <img className="enzo-page-background" src={DEFAULT_BACKGROUND_GIF} alt="" />}
+      {!isHomePath && !reducedMotion && !isImmersivePath && (
         <video className="background-video" autoPlay muted loop playsInline preload="auto" aria-hidden="true">
           <source src={VIDEO_BACKGROUND} type="video/mp4" />
         </video>
@@ -393,7 +394,7 @@ function App() {
       {!isImmersivePath && <TopNav currentPath={normalizedPath} onNavigate={navigate} />}
 
       {shouldShowMemberDetailPage ? (
-        <MemberPage key={normalizedPath} {...pageProps} member={memberForDetailPage} reducedMotion={reducedMotion} />
+        <MemberPage key={normalizedPath} {...pageProps} member={memberForDetailPage} />
       ) : lowerPath.startsWith('/gallery') ? (
         <GalleryPage {...pageProps} />
       ) : normalizedPath === '/' ? (

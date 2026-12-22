@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Profile from '../components/Profile'
-import { getMemberPreferences, toMemberSlug } from '../data/members'
+import { DEFAULT_BACKGROUND_GIF, getMemberPreferences, toMemberSlug } from '../data/members'
 
 let youtubeApiPromise
 
@@ -89,7 +89,7 @@ const extractYouTubeVideoId = (input = '') => {
   return value
 }
 
-function MemberPage({ userData, member, currentPath, onNavigate, socket, reducedMotion }) {
+function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
   const [entered, setEntered] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [volume, setVolume] = useState(50)
@@ -505,24 +505,36 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket, reduced
     )
   }
 
+  const background = (
+    <img
+      className="enzo-page-background"
+      src={activePreferences.backgroundGifUrl || DEFAULT_BACKGROUND_GIF}
+      alt=""
+      onError={({ currentTarget }) => {
+        if (currentTarget.getAttribute('src') !== DEFAULT_BACKGROUND_GIF) {
+          currentTarget.src = DEFAULT_BACKGROUND_GIF
+        }
+      }}
+    />
+  )
+
   if (!entered) {
     return (
-      <main className="page-shell enzo-entry-shell">
-        <div className="enzo-entry-blur" aria-hidden="true" />
-        <button type="button" className="member-entry-gate enzo-entry-gate" onClick={enterProfile}>
-          <span className="member-entry-kicker">click to enter...</span>
-        </button>
-      </main>
+      <>
+        {background}
+        <main className="page-shell enzo-entry-shell">
+          <div className="enzo-entry-overlay" aria-hidden="true" />
+          <button type="button" className="member-entry-gate enzo-entry-gate" onClick={enterProfile}>
+            <span className="member-entry-kicker">click to enter...</span>
+          </button>
+        </main>
+      </>
     )
   }
 
   return (
     <>
-      <div
-        className="enzo-page-background"
-        style={reducedMotion ? { background: '#0b171b' } : { backgroundImage: `url('${activePreferences.backgroundGifUrl}')` }}
-        aria-hidden="true"
-      />
+      {background}
       <div className="enzo-page-overlay" aria-hidden="true" />
       <button type="button" className="enzo-back-btn" onClick={() => onNavigate('/members')}>
         <span aria-hidden="true">←</span>
