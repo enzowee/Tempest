@@ -55,10 +55,12 @@ const createConnectionHandler = (dependencies) => {
 
         try {
             const guild = await getGuild();
-            const member = await getMember(guild, userId);
+            await getMember(guild, userId);
+            if (!socket.connected || isOptedOut(userId)) return;
 
-            clientSubscriptions.set(socket.id, userId);
-            clientUpdateFilters.set(socket.id, updateTypes);
+            // Each member keeps its own filters on the shared connection.
+            socket.data.userFilters ??= new Map();
+            socket.data.userFilters.set(userId, updateTypes);
             socket.join(`user:${userId}`);
             logClientSubscription(socket.id, userId, updateTypes);
 
@@ -128,13 +130,11 @@ const createConnectionHandler = (dependencies) => {
     };
 
     const handleUnsubscribe = (socket) => {
-        const userId = clientSubscriptions.get(socket.id);
-        if (userId) {
+        for (const userId of socket.data.userFilters?.keys() ?? []) {
             socket.leave(`user:${userId}`);
-            clientSubscriptions.delete(socket.id);
-            clientUpdateFilters.delete(socket.id);
             logClientUnsubscribe(socket.id, userId);
         }
+        socket.data.userFilters?.clear();
     };
 
     const handleDisconnect = (socket) => {

@@ -61,7 +61,7 @@ function App() {
     media.addEventListener('change', syncMotion)
     return () => media.removeEventListener('change', syncMotion)
   }, [])
-  const members = useMembers()
+  const members = useMembers(socket)
   const [pathname, setPathname] = useState(window.location.pathname)
   const [displaySongPlaying, setDisplaySongPlaying] = useState(false)
   const [displaySongVolume, setDisplaySongVolume] = useState(DISPLAY_SONG_VOLUME)

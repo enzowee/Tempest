@@ -163,7 +163,7 @@ const initializeWebSocketServer = (server, dependencies) => {
         if (room) {
             room.forEach(socketId => {
                 const clientSocket = io.sockets.sockets.get(socketId);
-                const updateFilters = clientUpdateFilters.get(socketId);
+                const updateFilters = clientSocket?.data.userFilters?.get(userId);
                 if (clientSocket && updateFilters) {
                     if (updateFilters.includes('all') || (updateType && updateFilters.includes(updateType))) {
                         clientSocket.emit('userUpdate', {

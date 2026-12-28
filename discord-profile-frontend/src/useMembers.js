@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MEMBERS } from './data/members'
 
 const ids = [...new Set(MEMBERS.map(member => member.userId).filter(Boolean))]
+const monitoredId = import.meta.env.VITE_MONITORED_USER_ID || '462342010330677258'
+const subscriptions = [...new Set([monitoredId, ...ids])]
 const api = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 const cacheKey = `member-avatars:${api}`
 
@@ -18,7 +20,9 @@ function readAvatars() {
 function cacheAvatars(users) {
   // Never persist presence, activity or custom status in browser storage.
   const avatars = {}
-  for (const { id, avatarUrl, avatarDecorationUrl } of Object.values(users)) {
+  for (const user of Object.values(users)) {
+    if (!user?.status || user.unavailable) continue
+    const { id, avatarUrl, avatarDecorationUrl } = user
     avatars[id] = { id, avatarUrl, avatarDecorationUrl }
   }
   try {
@@ -28,74 +32,90 @@ function cacheAvatars(users) {
   }
 }
 
-export default function useMembers() {
+export default function useMembers(socket) {
   const [members, setMembers] = useState(readAvatars)
+  const [live, setLive] = useState({})
+  const warmed = useRef(new Set())
+
+  // Start fetching the actual card images even before the grid mounts.
+  useEffect(() => {
+    for (const id of ids) {
+      const user = id in live ? live[id] : members[id]
+      for (const url of [user?.avatarUrl, user?.avatarDecorationUrl]) {
+        if (!url || warmed.current.has(url)) continue
+        warmed.current.add(url)
+        const image = new Image()
+        image.fetchPriority = 'low'
+        image.src = url
+      }
+    }
+  }, [members, live])
+
+  useEffect(() => {
+    if (!socket) return
+    const subscribe = () => {
+      for (const userId of subscriptions) {
+        socket.emit('subscribe', { userId, updateTypes: ['all'] })
+      }
+    }
+    const update = data => {
+      if (!ids.includes(data?.id)) return
+      setLive(previous => ({ ...previous, [data.id]: data }))
+    }
+    const handleError = error => {
+      if (error?.code === 'USER_OPTED_OUT' || error?.code === 'USER_NOT_FOUND') {
+        setLive(previous => ({ ...previous, [error.userId]: null }))
+      }
+    }
+    socket.on('error', handleError)
+    socket.on('userUpdate', update)
+    socket.on('connect', subscribe)
+    if (socket.connected) subscribe()
+    return () => {
+      socket.off('connect', subscribe)
+      socket.off('error', handleError)
+      socket.off('userUpdate', update)
+      if (socket.connected) socket.emit('unsubscribe')
+    }
+  }, [socket])
 
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    const load = async () => {
-      if (signal.aborted) return
-      let missing = ids
-      let users = {}
+
+    const loadMember = async id => {
       try {
-        const response = await fetch(`${api}/users?ids=${ids.join(',')}`, { signal })
-        if (response.status === 429) return
-        if (!response.ok) throw new Error('Directory unavailable')
-        const data = await response.json()
-        if (signal.aborted) return
-        if (!data?.users || !Array.isArray(data.missing)) throw new Error('Invalid directory')
-        users = data.users
-        missing = data.missing
-        // Replace the snapshot so opted-out members lose cached avatars.
-        setMembers(previous => {
-          const snapshot = { ...data.users }
-          for (const id of data.missing) {
-            if (previous[id]) snapshot[id] = previous[id]
-          }
-          return snapshot
-        })
-        cacheAvatars(users)
+        const response = await fetch(`${api}/user/${id}`, { signal })
+        if (response.status === 403 || response.status === 404) {
+          if (!signal.aborted) setMembers(previous => ({ ...previous, [id]: null }))
+          return
+        }
+        if (!response.ok) throw new Error('Member unavailable')
+        const user = await response.json()
+        if (user?.id !== id) throw new Error('Unexpected Discord ID')
+        if (!signal.aborted) setMembers(previous => ({ ...previous, [id]: user }))
       } catch {
         if (signal.aborted) return
-        // Older deployments and starting bots still support /user/:id.
-      }
-
-      // Fill free slots immediately instead of waiting for an entire batch.
-      const queue = [...missing]
-      const worker = async () => {
-        while (queue.length && !signal.aborted) {
-          const id = queue.shift()
-          try {
-            const response = await fetch(`${api}/user/${id}`, { signal })
-            if (!response.ok) {
-              if (response.status === 403 || response.status === 404) {
-                setMembers(previous => {
-                  const next = { ...previous }
-                  delete next[id]
-                  return next
-                })
-              }
-              continue
-            }
-            const user = await response.json()
-            if (signal.aborted || user.id !== id) continue
-            users = { ...users, [id]: user }
-            setMembers(previous => ({ ...previous, [id]: user }))
-          } catch {
-            // One unavailable profile should not block any other card.
-          }
-        }
-      }
-      await Promise.all(Array.from({ length: Math.min(queue.length, 6) }, worker))
-      if (!signal.aborted && missing.length) {
-        setMembers(users)
-        cacheAvatars(users)
+        setMembers(previous => ({
+          ...previous,
+          [id]: previous[id] ? { ...previous[id], unavailable: true } : null
+        }))
       }
     }
-    queueMicrotask(load)
+
+    // Skip Strict Mode's discarded mount. Every ID starts independently.
+    queueMicrotask(() => {
+      if (!signal.aborted) subscriptions.forEach(loadMember)
+    })
     return () => controller.abort()
   }, [])
 
-  return members
+  useEffect(() => {
+    // Coalesce storage writes without delaying any card's render.
+    const timer = setTimeout(() => cacheAvatars({ ...members, ...live }), 150)
+    return () => clearTimeout(timer)
+  }, [members, live])
+
+  // A delayed HTTP response must never replace a live Discord update.
+  return { ...members, ...live }
 }

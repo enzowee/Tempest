@@ -20,7 +20,7 @@ function initializeRoutes(deps) {
 
     const isValidViewSlug = (slug) => /^[a-z0-9-]{1,64}$/i.test(slug);
 
-    const limiter = rateLimit({
+    const createLimiter = () => rateLimit({
         windowMs: 15 * 60 * 1000,
         max: 500,
         message: {
@@ -31,8 +31,10 @@ function initializeRoutes(deps) {
         legacyHeaders: false,
     });
 
+    // A roster preload makes one request per member. Keep visits independent.
+    const limiter = createLimiter();
     router.use('/user', limiter);
-    router.use('/views', limiter);
+    router.use('/views', createLimiter());
 
     router.get('/', (req, res) => {
         res.json({

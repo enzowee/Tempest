@@ -93,9 +93,8 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
   const [entered, setEntered] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [volume, setVolume] = useState(50)
-  const [memberLiveData, setMemberLiveData] = useState(null)
-  const [memberLoading, setMemberLoading] = useState(false)
-  const [memberError, setMemberError] = useState(null)
+  const memberLoading = member?.userId && userData === undefined
+  const memberError = userData === null || userData?.unavailable
   const [pagePreferences, setPagePreferences] = useState(null)
   const [preferenceNotice, setPreferenceNotice] = useState('')
   const [viewCount, setViewCount] = useState(null)
@@ -254,66 +253,6 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
     }
   }, [currentPath, activePreferences.musicStartSeconds])
 
-  useEffect(() => {
-    setMemberError(null)
-
-    if (!member?.userId || userData?.status || memberLiveData) {
-      setMemberLoading(false)
-      return
-    }
-
-    const controller = new AbortController()
-    setMemberLoading(true)
-
-    fetch(`${apiUrl}/user/${member.userId}`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch member data')
-        }
-
-        return response.json()
-      })
-      .then((data) => {
-        if (controller.signal.aborted) return
-        setMemberLiveData(current => current ?? data)
-        setMemberError(null)
-      })
-      .catch((fetchError) => {
-        if (!controller.signal.aborted) setMemberError(fetchError.message)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setMemberLoading(false)
-      })
-    return () => controller.abort()
-  }, [member?.userId, apiUrl, userData?.status, memberLiveData])
-
-  useEffect(() => {
-    if (!socket || !member?.userId) {
-      return undefined
-    }
-
-    const subscribe = () => socket.emit('subscribe', {
-      userId: member.userId,
-      updateTypes: ['all']
-    })
-
-    const onMemberUpdate = (data) => {
-      if (data?.id === member.userId) {
-        setMemberLiveData(data)
-        setMemberError(null)
-      }
-    }
-
-    socket.on('userUpdate', onMemberUpdate)
-    socket.on('connect', subscribe)
-    if (socket.connected) subscribe()
-
-    return () => {
-      socket.off('connect', subscribe)
-      socket.off('userUpdate', onMemberUpdate)
-      if (socket.connected) socket.emit('unsubscribe')
-    }
-  }, [socket, member?.userId])
 
   useEffect(() => {
     if (playerRef.current) {
@@ -402,16 +341,13 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
       return null
     }
 
-    if (memberLiveData && member.userId && memberLiveData.id === member.userId) {
-      return memberLiveData
-    }
 
     if (userData && member.userId && userData.id === member.userId) {
       return { ...createPlaceholderUserData(member), ...userData }
     }
 
     return createPlaceholderUserData(member)
-  }, [member, userData, memberLiveData])
+  }, [member, userData])
 
   const toggleMusic = () => {
     if (!playerRef.current || !window.YT?.PlayerState) {
