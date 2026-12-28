@@ -75,6 +75,30 @@ function initializeRoutes(deps) {
         });
     });
 
+    // Return warm members immediately. Cold IDs use the rate-limited single-user route.
+    router.get('/users', limiter, async (req, res) => {
+        const ids = typeof req.query.ids === 'string' ? req.query.ids.split(',') : [];
+        if (!ids.length || ids.length > 100 || ids.some(id => !/^\d{17,19}$/.test(id))) {
+            return res.status(400).json({ error: 'Expected 1 to 100 Discord IDs' });
+        }
+        res.set('Cache-Control', 'no-store');
+        if (!client.isReady()) return res.status(503).json({ error: 'Bot starting' });
+
+        const guild = await getGuild();
+        const users = {};
+        const missing = [];
+        for (const id of new Set(ids)) {
+            if (isOptedOut(id)) continue;
+            const member = guild.members.cache.get(id);
+            if (!member || member.partial) {
+                missing.push(id);
+                continue;
+            }
+            users[id] = formatUserData(member.user, member, guild.presences.cache.get(id));
+        }
+        res.json({ users, missing });
+    });
+
     router.get('/user/:userId', async (req, res) => {
         const { userId } = req.params;
 

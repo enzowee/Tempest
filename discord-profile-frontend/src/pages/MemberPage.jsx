@@ -255,17 +255,17 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
   }, [currentPath, activePreferences.musicStartSeconds])
 
   useEffect(() => {
-    setMemberLiveData(null)
     setMemberError(null)
 
-    if (!member?.userId) {
+    if (!member?.userId || userData?.status || memberLiveData) {
       setMemberLoading(false)
       return
     }
 
+    const controller = new AbortController()
     setMemberLoading(true)
 
-    fetch(`${apiUrl}/user/${member.userId}`)
+    fetch(`${apiUrl}/user/${member.userId}`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) {
           throw new Error('Failed to fetch member data')
@@ -274,16 +274,18 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
         return response.json()
       })
       .then((data) => {
-        setMemberLiveData(data)
+        if (controller.signal.aborted) return
+        setMemberLiveData(current => current ?? data)
         setMemberError(null)
       })
       .catch((fetchError) => {
-        setMemberError(fetchError.message)
+        if (!controller.signal.aborted) setMemberError(fetchError.message)
       })
       .finally(() => {
-        setMemberLoading(false)
+        if (!controller.signal.aborted) setMemberLoading(false)
       })
-  }, [member?.userId])
+    return () => controller.abort()
+  }, [member?.userId, apiUrl, userData?.status, memberLiveData])
 
   useEffect(() => {
     if (!socket || !member?.userId) {
@@ -309,6 +311,7 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
     return () => {
       socket.off('connect', subscribe)
       socket.off('userUpdate', onMemberUpdate)
+      if (socket.connected) socket.emit('unsubscribe')
     }
   }, [socket, member?.userId])
 
@@ -404,7 +407,7 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
     }
 
     if (userData && member.userId && userData.id === member.userId) {
-      return userData
+      return { ...createPlaceholderUserData(member), ...userData }
     }
 
     return createPlaceholderUserData(member)
@@ -589,7 +592,7 @@ function MemberPage({ userData, member, currentPath, onNavigate, socket }) {
           viewCount={viewCount}
           viewsUnavailable={viewsUnavailable && viewCount === null}
         />
-        {memberLoading ? <p className="member-inline-note">Loading live member data...</p> : null}
+        {memberLoading && !userData ? <p className="member-inline-note">Loading live member data...</p> : null}
         {memberError ? <p className="member-inline-note">Live data unavailable for this member right now.</p> : null}
       </main>
 

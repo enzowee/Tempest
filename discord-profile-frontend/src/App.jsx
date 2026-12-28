@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
+import useMembers from './useMembers'
 import TopNav from './components/TopNav'
 import HomePage from './pages/HomePage'
 import MembersPage from './pages/MembersPage'
@@ -9,7 +10,6 @@ import { DEFAULT_BACKGROUND_GIF, findMemberBySlug, toMemberSlug } from './data/m
 import './App.css'
 import './styles/scroll-fix.css'
 
-const DEFAULT_USER_ID = '462342010330677258'
 const VIDEO_BACKGROUND = '/background.mp4'
 const DISPLAY_SONG_VIDEO_ID = 'U4mADkt6o-M'
 const DISPLAY_SONG_START_SECONDS = 0
@@ -61,9 +61,7 @@ function App() {
     media.addEventListener('change', syncMotion)
     return () => media.removeEventListener('change', syncMotion)
   }, [])
-  const [userData, setUserData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const members = useMembers()
   const [pathname, setPathname] = useState(window.location.pathname)
   const [displaySongPlaying, setDisplaySongPlaying] = useState(false)
   const [displaySongVolume, setDisplaySongVolume] = useState(DISPLAY_SONG_VOLUME)
@@ -113,8 +111,6 @@ function App() {
     }
   }
 
-  const currentUserId = import.meta.env.VITE_MONITORED_USER_ID || DEFAULT_USER_ID
-
   useEffect(() => {
     // The API that records visits also broadcasts them on the same server.
     const wsUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -124,69 +120,14 @@ function App() {
       reconnectionDelayMax: 10000
     })
 
-    newSocket.on('connect', () => {
-      console.log('Connected to WebSocket')
-      newSocket.emit('subscribe', {
-        userId: currentUserId,
-        updateTypes: ['all']
-      })
-      setLoading(false)
-    })
-
-    newSocket.on('connect_error', (connectError) => {
-      console.error('WebSocket connect error:', connectError)
-      setLoading(false)
-    })
-
-    newSocket.on('userUpdate', (data) => {
-      console.log('User update:', data)
-      if (data?.id === currentUserId) {
-        setUserData(data)
-      }
-      setError(null)
-    })
-
-    newSocket.on('disconnect', (reason) => {
-      console.log('Disconnected from WebSocket:', reason)
-    })
-
-    newSocket.on('error', (err) => {
-      console.error('WebSocket error:', err)
-      setError(typeof err === 'string' ? err : err?.message || 'Connection error')
-    })
-
     setSocket(newSocket)
 
     return () => newSocket.close()
   }, [])
 
-  // Fetch initial user data
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-        const response = await fetch(`${apiUrl}/user/${currentUserId}`)
-        if (!response.ok) throw new Error('Failed to fetch user data')
-        const data = await response.json()
-        setUserData(data)
-      } catch (err) {
-        console.error('Error fetching user data:', err)
-        setError(err.message)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchUserData()
-  }, [currentUserId])
-
   const pageProps = {
-    loading,
-    error,
-    userData,
     onNavigate: navigate,
     currentPath: pathname,
-    userId: currentUserId,
     socket,
     onGalleryVideoPlayingChange: setIsGalleryVideoPlaying
   }
@@ -394,13 +335,13 @@ function App() {
       {!isImmersivePath && <TopNav currentPath={normalizedPath} onNavigate={navigate} />}
 
       {shouldShowMemberDetailPage ? (
-        <MemberPage key={normalizedPath} {...pageProps} member={memberForDetailPage} />
+        <MemberPage key={normalizedPath} {...pageProps} member={memberForDetailPage} userData={members[memberForDetailPage.userId]} />
       ) : lowerPath.startsWith('/gallery') ? (
         <GalleryPage {...pageProps} />
       ) : normalizedPath === '/' ? (
         <HomePage {...pageProps} />
       ) : (
-        <MembersPage {...pageProps} />
+        <MembersPage {...pageProps} memberDataById={members} />
       )}
 
       {!isImmersivePath ? (
