@@ -407,7 +407,11 @@ function App() {
         </div>
       ) : null}
 
-      <div id="global-display-youtube-player" className="enzo-youtube-host" aria-hidden="true" />
+      {/* YouTube replaces its target with an iframe. Keep the outer sibling
+          stable so React can insert the profile before it during navigation. */}
+      <div className="enzo-youtube-host" aria-hidden="true">
+        <div id="global-display-youtube-player" />
+      </div>
 
       <p className="developed-credit">DEVELOPED BY ENZO</p>
     </div>
